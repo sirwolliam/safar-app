@@ -178,11 +178,11 @@ function IconBack({ color = CTRL_ICON, size = 22 }) {
   );
 }
 
-function IconBookmark({ active, size = 22 }) {
+function IconStar({ active, size = 22 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={active ? GOLD : "none"}>
-      <Path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"
-        stroke={active ? GOLD : MID_TEXT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+      <Path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"
+        stroke={active ? GOLD : MID_TEXT} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"/>
     </Svg>
   );
 }
@@ -366,7 +366,7 @@ export default function DuaDetailScreen({ route, navigation }) {
     toggleDuaBookmark(activeDua.id).then((newState) => {
       setBookmarked(newState);
       if (newState) {
-        showToast("Saved to My Board", {
+        showToast("Added to Favorites", {
           actionLabel: "View",
           onAction: () => navigation?.getParent?.()?.navigate?.("Plan", { screen: "MyBoard", initial: false }),
         });
@@ -451,6 +451,13 @@ export default function DuaDetailScreen({ route, navigation }) {
           <View style={s.topNavRight}>
             <TouchableOpacity
               style={s.navCircle}
+              onPress={handleToggleBookmark}
+              activeOpacity={0.8}
+            >
+              <IconStar active={bookmarked} size={20} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={s.navCircle}
               onPress={handleTogglePractice}
               activeOpacity={0.8}
             >
@@ -462,13 +469,6 @@ export default function DuaDetailScreen({ route, navigation }) {
               activeOpacity={0.8}
             >
               <ShareNetwork size={20} color={MID_TEXT} weight="regular" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={s.navCircle}
-              onPress={handleToggleBookmark}
-              activeOpacity={0.8}
-            >
-              <IconBookmark active={bookmarked} size={20} />
             </TouchableOpacity>
           </View>
         </View>

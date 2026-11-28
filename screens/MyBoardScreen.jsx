@@ -444,7 +444,7 @@ export default function MyBoardScreen({ navigation, route }) {
             <Plus size={16} color="#1A1410" weight="bold" /><Text style={s.addPillTxt}>Add</Text>
           </TouchableOpacity>
         </View>
-        <Text style={s.pageTitle}>My Board</Text>
+        <Text style={s.pageTitle}>My Favorites</Text>
         <Text style={s.pageSub}>Pin what matters. Find it instantly.</Text>
       </View>
 

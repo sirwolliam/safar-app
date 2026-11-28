@@ -57,6 +57,9 @@ import {
   ClipboardText,
 } from "phosphor-react-native";
 import { SOURCE_NOTE_SHORT } from "../content/sourceStatements";
+import { useFocusEffect } from "@react-navigation/native";
+import { getDuaBookmarks } from "../bookmarkStore";
+import { getDuaById } from "../dua-content";
 
 const SERIF = "SourceSerif4-Regular";
 const HEADER_IMAGE = require("../assets/dua-header.png");
@@ -180,6 +183,26 @@ export default function MyDuasScreen({ navigation, route }) {
   const [duaFor,       setDuaFor]       = useState("");
   const [selectedTag,  setSelectedTag]  = useState(null);
   const [selectedLoc,  setSelectedLoc]  = useState(null);
+  const [favDuas, setFavDuas] = useState([]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let cancelled = false;
+      getDuaBookmarks().then((cards) => {
+        if (cancelled) return;
+        const duas = cards
+          .map((c) => getDuaById(c.sourceId) ?? {
+            id: c.sourceId,
+            title: c.sourceTitle,
+            arabic: c.sourceArabic,
+            translation: c.sourceTranslation,
+          })
+          .filter((d) => d && d.id);
+        setFavDuas(duas);
+      }).catch(() => {});
+      return () => { cancelled = true; };
+    }, [])
+  );
 
   const slideAnim   = useRef(new Animated.Value(700)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -465,11 +488,30 @@ export default function MyDuasScreen({ navigation, route }) {
           </View>
 
         ) : activeTab === "favourites" ? (
-          <View style={styles.emptyTab}>
-            <Star size={48} color="#C8A96A" weight="regular" />
-            <Text style={styles.favEmptyTitle}>Your favourite duas</Text>
-            <Text style={styles.favEmptySub}>{"Tap ★ on any du’a to save it here."}</Text>
-          </View>
+          favDuas.length === 0 ? (
+            <View style={styles.emptyTab}>
+              <Star size={48} color="#C8A96A" weight="regular" />
+              <Text style={styles.favEmptyTitle}>Your favourite duas</Text>
+              <Text style={styles.favEmptySub}>{"Tap the star on any dua to save it here."}</Text>
+            </View>
+          ) : (
+            <View style={styles.rowsWrap}>
+              {favDuas.map((d, i) => (
+                <TouchableOpacity
+                  key={d.id}
+                  style={styles.row}
+                  activeOpacity={0.75}
+                  onPress={() => navigation.navigate("DuaDetail", { dua: d, allDuas: favDuas, currentIndex: i })}
+                >
+                  <View style={styles.rowInfo}>
+                    <Text style={styles.rowTitle}>{d.title}</Text>
+                    <Text style={styles.rowSub} numberOfLines={2}>{d.translation}</Text>
+                  </View>
+                  <CaretRight size={16} color="#B0A090" weight="bold" />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )
 
         ) : (
           <View>
