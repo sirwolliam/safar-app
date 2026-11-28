@@ -13,7 +13,7 @@
  *   - Du'a rows (no internal border between card and rows)
  * All at the same width, same border radius, feeling like one unit.
  */
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import {
   SafeAreaView, View, Text, ScrollView,
   TouchableOpacity, StyleSheet, ImageBackground,
@@ -101,10 +101,10 @@ function getMeta(stage) {
 }
 
 // ── Stage module — one cohesive card for image + info + duas ───────────────────
-function StageModule({ stage, duas, allDuas, navigation }) {
+function StageModule({ stage, duas, allDuas, navigation, onLayout }) {
   const meta = getMeta(stage);
   return (
-    <View style={mod.card}>
+    <View style={mod.card} onLayout={onLayout}>
 
       {/* ── Image — rounded top corners ── */}
       <ImageBackground
@@ -325,7 +325,7 @@ export default function PilgrimageDuasScreen({ route, navigation }) {
   const stageOrder = isUmrah ? UMRAH_STAGE_ORDER : HAJJ_STAGE_ORDER;
 
   // Title: "Umrah Du'as" / "Hajj Du'as" — no "Journey"
-  const title = isUmrah ? "Umrah Duas" : "Hajj Duas";
+  const title = "Hajj & Umrah Duas";
 
   const grouped = useMemo(() => {
     const map = {};
@@ -338,6 +338,18 @@ export default function PilgrimageDuasScreen({ route, navigation }) {
   }, [allDuas]);
 
   const stages = stageOrder.filter(s => (grouped[s] ?? []).length > 0);
+  const scrollRef   = useRef(null);
+  const targetStage = route?.params?.scrollTo ?? null;
+  const didScroll   = useRef(false);
+
+  const handleStageLayout = (stage, e) => {
+    if (didScroll.current || stage !== targetStage) return;
+    const y = e.nativeEvent.layout.y;
+    didScroll.current = true;
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
+    });
+  };
 
   return (
     <SafeAreaView style={s.safe}>
@@ -362,6 +374,7 @@ export default function PilgrimageDuasScreen({ route, navigation }) {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scrollContent}
       >
@@ -377,6 +390,7 @@ export default function PilgrimageDuasScreen({ route, navigation }) {
               duas={grouped[stage]}
               allDuas={allDuas ?? []}
               navigation={navigation}
+              onLayout={(e) => handleStageLayout(stage, e)}
             />
           ))
         )}

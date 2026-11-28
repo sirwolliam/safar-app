@@ -63,11 +63,11 @@ const HEADER_IMAGE = require("../assets/dua-header.png");
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 const HAJJ_ROWS = [
-  { key: "ihram",   num: "1", title: "Before Ihram", sub: "Duas before entering the state of Ihram",  image: require("../assets/hajj/hajj-ihram.png"),   mode: "umrah" },
-  { key: "tawaf",   num: "2", title: "Tawaf",        sub: "Duas for circumambulating the Kaaba",       image: require("../assets/hajj/hajj-tawaf.png"),   mode: "umrah" },
-  { key: "sai",     num: "3", title: "Sa’i",          sub: "Duas for walking between Safa & Marwah",   image: require("../assets/hajj/hajj-saiy.png"),    mode: "umrah" },
-  { key: "arafah",  num: "4", title: "Arafah",        sub: "Duas for the Day of Arafah",               image: require("../assets/hajj/hajj-arafah.png"),  mode: "hajj"  },
-  { key: "jamarat", num: "5", title: "Jamarat",       sub: "Duas for the stoning of the Jamarat",      image: require("../assets/hajj/hajj-jamarat.png"), mode: "hajj"  },
+  { key: "ihram",   num: "1", title: "Before Ihram", sub: "Duas before entering the state of Ihram",  image: require("../assets/hajj/hajj-ihram.png"),   mode: "umrah", stage: "Ihram" },
+  { key: "tawaf",   num: "2", title: "Tawaf",        sub: "Duas for circumambulating the Kaaba",       image: require("../assets/hajj/hajj-tawaf.png"),   mode: "umrah", stage: "Tawaf" },
+  { key: "sai",     num: "3", title: "Sa’i",          sub: "Duas for walking between Safa & Marwah",   image: require("../assets/hajj/hajj-saiy.png"),    mode: "umrah", stage: "Say" },
+  { key: "arafah",  num: "4", title: "Arafah",        sub: "Duas for the Day of Arafah",               image: require("../assets/hajj/hajj-arafah.png"),  mode: "hajj", stage: "Arafah" },
+  { key: "jamarat", num: "5", title: "Jamarat",       sub: "Duas for the stoning of the Jamarat",      image: require("../assets/hajj/hajj-jamarat.png"), mode: "hajj", stage: "Jamarat" },
 ];
 
 const THEMES = [
@@ -385,7 +385,7 @@ export default function MyDuasScreen({ navigation, route }) {
                   key={item.key}
                   style={styles.row}
                   activeOpacity={0.75}
-                  onPress={() => navigation.navigate("PilgrimageDuas", { mode: item.mode })}
+                  onPress={() => navigation.navigate("PilgrimageDuas", { mode: item.mode, scrollTo: item.stage })}
                 >
                   <View style={styles.rowThumb}>
                     <Image source={item.image} style={styles.rowThumbImg} resizeMode="cover" />
