@@ -10,11 +10,14 @@ const SERIF = "SourceSerif4-Regular";
 const SW = Dimensions.get("window").width;
 
 const OFFICIAL_LINKS = [
-  { title: "Saudi Ministry of Hajj",         sub: "Official pilgrimage authority",                    url: "https://www.haj.gov.sa" },
-  { title: "Nusuk App",                       sub: "Official Hajj and Umrah services platform",        url: "https://www.nusuk.sa" },
-  { title: "Eatmarna / Tawakkalna",           sub: "Entry permits and health requirements",            url: "https://www.haj.gov.sa/en/InternalPages/Page/47" },
-  { title: "Presidency of Holy Mosques",      sub: "Masjid al-Haram and al-Nabawi authority",         url: "https://www.gph.gov.sa" },
-  { title: "IATA Travel Centre — KSA",        sub: "Visa and entry requirements",                     url: "https://www.iata.org/en/publications/timatic/" },
+  { title: "Saudi Ministry of Hajj and Umrah",          sub: "Official Hajj & Umrah authority",              url: "https://www.haj.gov.sa" },
+  { title: "Nusuk",                                      sub: "Permits, bookings and pilgrim services",       url: "https://www.nusuk.sa" },
+  { title: "Saudi eVisa Portal",                         sub: "Tourist and Umrah eVisa applications",         url: "https://visa.visitsaudi.com" },
+  { title: "Visit Saudi — Travel Regulations",           sub: "Entry rules and customs",                      url: "https://visitsaudi.com/en/travel-regulations.html" },
+  { title: "Saudi Ministry of Health",                   sub: "Vaccines and pilgrim health requirements",     url: "https://www.moh.gov.sa/en/healthawareness/pilgrims-health/pages/health-awareness.aspx" },
+  { title: "General Presidency of the Two Holy Mosques", sub: "Grand Mosque & Prophet's Mosque authority",    url: "https://www.gph.gov.sa" },
+  { title: "US State Dept — Hajj & Umrah",              sub: "Safety guidance for US pilgrims",              url: "https://travel.state.gov/en/international-travel/planning/safety-tips/hajj-and-umrah-pilgrimage-travel.html" },
+  { title: "UK FCDO — Saudi Arabia Pilgrimage",         sub: "Hajj & Umrah advice and fraud warnings",       url: "https://www.gov.uk/foreign-travel-advice/saudi-arabia/pilgrimage" },
 ];
 
 export default function OfficialResourcesScreen({ navigation, route }) {

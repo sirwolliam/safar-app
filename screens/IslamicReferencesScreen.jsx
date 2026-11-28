@@ -10,10 +10,13 @@ const SERIF = "SourceSerif4-Regular";
 const SW = Dimensions.get("window").width;
 
 const ISLAMIC_REFERENCES = [
-  { title: "Sunnah.com",          sub: "Hadith collections — Bukhari, Muslim, and more",  url: "https://sunnah.com" },
-  { title: "IslamQA.info",        sub: "Scholarly Q&A on fiqh and worship",                url: "https://islamqa.info/en" },
-  { title: "SeekersGuidance.org", sub: "Online Islamic courses and fatwa service",         url: "https://seekersguidance.org" },
-  { title: "Islamweb.net",        sub: "Fatwas, Quran and hadith research",                url: "https://www.islamweb.net/en" },
+  { title: "Quran.com",              sub: "The Quran — translations, tafsir and recitation",  url: "https://quran.com" },
+  { title: "Sunnah.com",             sub: "Hadith collections — Bukhari, Muslim, and more",   url: "https://sunnah.com" },
+  { title: "Fortress of the Muslim", sub: "Hisn al-Muslim — daily duas and adhkar",           url: "https://sunnah.com/hisn" },
+  { title: "IslamQA.info",           sub: "Scholarly Q&A on fiqh and worship",                url: "https://islamqa.info/en" },
+  { title: "SeekersGuidance.org",    sub: "Online Islamic courses and fatwa service",         url: "https://seekersguidance.org" },
+  { title: "Islamweb.net",           sub: "Fatwas, Quran and hadith research",                url: "https://www.islamweb.net/en" },
+  { title: "Yaqeen Institute",       sub: "Contemporary Islamic research and articles",       url: "https://yaqeeninstitute.org" },
 ];
 
 export default function IslamicReferencesScreen({ navigation, route }) {

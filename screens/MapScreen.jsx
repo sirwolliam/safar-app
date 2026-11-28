@@ -5,9 +5,9 @@
  *   1. Ornate header — matches MyContactsScreen exactly: pattern band, back
  *      button, big title (Umrah Map / Hajj Map), small subhead = current step name
  *   2. Stepper — arrows + pips, fixed below header
- *   3. Map — full device width, true aspect ratio, tap to expand + pinch-zoom/pan
- *   4. Site photo — landscape card
- *   5. Step card — pill, title, description, Full Guide + Duas buttons
+ *   3. Site photo — landscape card
+ *   4. Step card — pill, title, description, Full Guide + Duas buttons
+ *   5. Map — full device width, true aspect ratio, tap to expand + pinch-zoom/pan
  */
 import React, { useState, useRef, useMemo } from "react";
 import {
@@ -215,17 +215,6 @@ export default function MapScreen({ navigation, route }) {
         showsVerticalScrollIndicator={false}
         {...swipePan.panHandlers}
       >
-        <TouchableOpacity
-          style={[s.mapWrap, { height: mapDims.height }]}
-          onPress={() => setShowFullMap(true)}
-          activeOpacity={0.92}
-        >
-          <Image source={current.map} style={{ width: mapDims.width, height: mapDims.height }} resizeMode="cover" />
-          <View style={s.mapExpandHint}>
-            <ArrowsOut size={16} color="#FFFFFF" weight="bold" />
-          </View>
-        </TouchableOpacity>
-
         <View style={s.padded}>
           <View style={s.photoCard}>
             <Image source={current.photo} style={s.photoImg} resizeMode="cover" />
@@ -270,6 +259,17 @@ export default function MapScreen({ navigation, route }) {
             </View>
           </View>
         </View>
+
+        <TouchableOpacity
+          style={[s.mapWrap, { height: mapDims.height }]}
+          onPress={() => setShowFullMap(true)}
+          activeOpacity={0.92}
+        >
+          <Image source={current.map} style={{ width: mapDims.width, height: mapDims.height }} resizeMode="cover" />
+          <View style={s.mapExpandHint}>
+            <ArrowsOut size={16} color="#FFFFFF" weight="bold" />
+          </View>
+        </TouchableOpacity>
       </ScrollView>
 
       <Modal visible={showFullMap} transparent animationType="fade" onRequestClose={() => setShowFullMap(false)}>
@@ -318,7 +318,7 @@ const s = StyleSheet.create({
   pip:      { width:7, height:7, borderRadius:4, backgroundColor:"rgba(45,74,52,0.25)" },
   pipOn:    { width:22, backgroundColor:SAGE },
 
-  mapWrap: { width:SW, backgroundColor:"#E4DDCC", position:"relative", marginBottom:16 },
+  mapWrap: { width:SW, backgroundColor:"#E4DDCC", position:"relative", marginTop:16 },
   mapExpandHint: {
     position:"absolute", bottom:10, right:10,
     width:32, height:32, borderRadius:16,
@@ -334,7 +334,7 @@ const s = StyleSheet.create({
     alignItems:"center", justifyContent:"center",
   },
 
-  padded: { paddingHorizontal:spacing(2.5) },
+  padded: { paddingHorizontal:spacing(2.5), paddingTop:16 },
 
   photoCard: {
     borderRadius:16, overflow:"hidden", marginBottom:16,
