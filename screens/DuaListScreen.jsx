@@ -35,7 +35,7 @@ const CATEGORY_META = {
   dhikr:       { id: "dhikr",     name: "Dhikr & Remembrance" },
   tawakkul:    { id: "tawakkul",  name: "Tawakkul & Trust" },
   health:      { id: "health",    name: "Health & Healing" },
-  anxiety:     { id: "anxiety",   name: "Anxiety & Worry" },
+  anxiety:     { id: "anxious",   name: "Anxiety & Worry" },
   travel:      { id: "travel",    name: "Travel" },
   anxious:     { id: "anxious",     name: "Feeling Anxious" },
   peace:       { id: "peace",       name: "Seeking Peace" },

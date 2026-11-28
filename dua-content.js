@@ -92,7 +92,7 @@ export const DUA_CONTENT = {
   umrah:      UMRAH_DUAS,
   umrahDuas:  UMRAH_DUAS,
   hajjDuas:   HAJJ_DUAS,
-  ziyarah:    [], // Ziyarah Duas — content not written yet ("Coming soon" state)
+  ziyarah:    byStages(["Madinah"]),
 
   // Discover categories — now backed by real tags
   gratitude:  byTag("gratitude"),
@@ -101,6 +101,12 @@ export const DUA_CONTENT = {
   protect:    byTag("protect"),
   patience:   byTag("patience"),
   provision:  byTag("provision"),
+  prayer:     byTag("prayer"),
+  dhikr:      byTag("dhikr"),
+  tawakkul:   byTag("tawakkul"),
+  health:     byTag("health"),
+  travel:     byTag("travel"),
+  all:        DUAS,
 
   // My Lists
   family:     byTag("family"),
