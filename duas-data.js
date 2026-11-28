@@ -426,7 +426,8 @@ export const DUAS_DATA = [
     "stage_order": 106,
     "categories": [
       "sleep",
-      "gratitude"
+      "gratitude",
+      "dhikr"
     ],
     "keywords": [
       "tasbih",
@@ -552,7 +553,8 @@ export const DUAS_DATA = [
     "stage_order": 111,
     "categories": [
       "sleep",
-      "forgive"
+      "forgive",
+      "tawakkul"
     ],
     "keywords": [
       "sleep",
@@ -689,7 +691,8 @@ export const DUAS_DATA = [
     "stage_order": 5,
     "categories": [
       "general",
-      "provision"
+      "provision",
+      "health"
     ],
     "keywords": [
       "zamzam",
@@ -1006,7 +1009,8 @@ export const DUAS_DATA = [
     "stage_order": 91,
     "categories": [
       "general",
-      "gratitude"
+      "gratitude",
+      "travel"
     ],
     "keywords": [
       "returning",
@@ -1345,7 +1349,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 211,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "dua",
@@ -1371,7 +1376,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 212,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "rising",
@@ -1398,7 +1404,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 213,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "dua",
@@ -1424,7 +1431,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 214,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "dua",
@@ -1451,7 +1459,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 215,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "tashahhud"
@@ -1476,7 +1485,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 216,
     "categories": [
-      "daily"
+      "daily",
+      "prayer"
     ],
     "keywords": [
       "ibrahimi",
@@ -1505,7 +1515,8 @@ export const DUAS_DATA = [
     "stage_order": 217,
     "categories": [
       "daily",
-      "protect"
+      "protect",
+      "prayer"
     ],
     "keywords": [
       "before",
@@ -1534,7 +1545,9 @@ export const DUAS_DATA = [
     "stage_order": 218,
     "categories": [
       "daily",
-      "gratitude"
+      "gratitude",
+      "prayer",
+      "dhikr"
     ],
     "keywords": [
       "after",
@@ -1561,7 +1574,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 219,
     "categories": [
-      "gratitude"
+      "gratitude",
+      "dhikr"
     ],
     "keywords": [
       "saying",
@@ -1702,7 +1716,8 @@ export const DUAS_DATA = [
     "categories": [
       "forgive",
       "daily",
-      "guilty"
+      "guilty",
+      "dhikr"
     ],
     "keywords": [
       "sayyid",
@@ -1922,7 +1937,8 @@ export const DUAS_DATA = [
     "stage_order": 232,
     "categories": [
       "protect",
-      "daily"
+      "daily",
+      "dhikr"
     ],
     "keywords": [
       "morning",
@@ -2016,7 +2032,8 @@ export const DUAS_DATA = [
       "patience",
       "peace",
       "scared",
-      "nervous"
+      "nervous",
+      "tawakkul"
     ],
     "keywords": [
       "dua",
@@ -2069,7 +2086,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 237,
     "categories": [
-      "provision"
+      "provision",
+      "tawakkul"
     ],
     "keywords": [
       "dua",
@@ -2263,7 +2281,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 306,
     "categories": [
-      "family"
+      "family",
+      "health"
     ],
     "keywords": [],
     "is_featured": false,
@@ -2286,7 +2305,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 307,
     "categories": [
-      "family"
+      "family",
+      "health"
     ],
     "keywords": [],
     "is_featured": false,
@@ -2309,7 +2329,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 308,
     "categories": [
-      "daily"
+      "daily",
+      "dhikr"
     ],
     "keywords": [],
     "is_featured": false,
@@ -2333,7 +2354,8 @@ export const DUAS_DATA = [
     "stage_order": 309,
     "categories": [
       "daily",
-      "family"
+      "family",
+      "dhikr"
     ],
     "keywords": [],
     "is_featured": false,
@@ -2412,7 +2434,8 @@ export const DUAS_DATA = [
     "stage_order": 316,
     "categories": [
       "scared",
-      "overwhelmed"
+      "overwhelmed",
+      "tawakkul"
     ],
     "keywords": [
       "trust",
@@ -2615,7 +2638,8 @@ export const DUAS_DATA = [
     "stage_order": 324,
     "categories": [
       "indecisive",
-      "confused"
+      "confused",
+      "prayer"
     ],
     "keywords": [
       "istikharah",
@@ -2643,7 +2667,8 @@ export const DUAS_DATA = [
     "stage": null,
     "stage_order": 325,
     "categories": [
-      "content"
+      "content",
+      "dhikr"
     ],
     "keywords": [
       "contentment",
@@ -2730,7 +2755,8 @@ export const DUAS_DATA = [
     "stage_order": 330,
     "categories": [
       "tired",
-      "weak"
+      "weak",
+      "health"
     ],
     "keywords": [
       "health",
@@ -2746,5 +2772,67 @@ export const DUAS_DATA = [
     "verified_date": "",
     "source_page": "",
     "review_flag": null
+  },
+  {
+    "id": "dua-boarding-transport",
+    "title": "When Boarding Transport",
+    "arabic": "بِسْمِ اللَّهِ، الْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    "transliteration": "Bismillāh, al-ḥamdu lillāh. Subḥāna alladhī sakhkhara lanā hādhā wa mā kunnā lahu muqrinīn, wa innā ilā rabbinā lamunqalibūn. Al-ḥamdu lillāh (×3), Allāhu akbar (×3). Subḥānaka Allāhumma innī ẓalamtu nafsī faghfir lī, fa innahu lā yaghfiru adh-dhunūba illā ant",
+    "translation": "In the name of Allah, and all praise is for Allah. Glory to Him who has subjected this to us, for we could not have done it ourselves, and indeed to our Lord we will return. All praise is for Allah (three times), Allah is the Greatest (three times). Glory to You, O Allah, I have wronged myself, so forgive me, for none forgives sins except You.",
+    "source_full": "Ṣaḥīḥ Muslim 1342",
+    "authenticity": "sahih",
+    "stage": null,
+    "stage_order": null,
+    "categories": [
+      "travel"
+    ],
+    "keywords": [
+      "travel",
+      "journey",
+      "transport",
+      "boarding",
+      "vehicle",
+      "safar",
+      "sakhkhara"
+    ],
+    "is_featured": false,
+    "audio_traditional": null,
+    "audio_gentle": null,
+    "verified": false,
+    "verified_by": "",
+    "verified_date": "",
+    "source_page": "sunnah.com/hisn:96",
+    "review_flag": "Added from Hisn al-Muslim (travel). Boarding-transport du'a (Qur'an 43:13-14 + Muslim 1342). Proofread Arabic against sunnah.com before verifying."
+  },
+  {
+    "id": "dua-travel-journey",
+    "title": "Supplication for the Journey",
+    "arabic": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+    "transliteration": "Allāhu akbar (×3). Subḥāna alladhī sakhkhara lanā hādhā wa mā kunnā lahu muqrinīn, wa innā ilā rabbinā lamunqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā al-birra wat-taqwā, wa minal-ʿamali mā tarḍā. Allāhumma hawwin ʿalaynā safaranā hādhā waṭwi ʿannā buʿdah. Allāhumma antaṣ-ṣāḥibu fis-safar, wal-khalīfatu fil-ahl. Allāhumma innī aʿūdhu bika min waʿthāʾis-safar, wa kaʾābatil-manẓar, wa sūʾil-munqalabi fil-māli wal-ahl",
+    "translation": "Allah is the Greatest (three times). Glory to Him who has subjected this to us, for we could not have done it ourselves, and indeed to our Lord we will return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and fold up its distance for us. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardship of travel, from a sorrowful sight, and from an evil return regarding wealth and family.",
+    "source_full": "Ṣaḥīḥ Muslim 1342 (2/978)",
+    "authenticity": "sahih",
+    "stage": null,
+    "stage_order": null,
+    "categories": [
+      "travel"
+    ],
+    "keywords": [
+      "travel",
+      "journey",
+      "safar",
+      "birr",
+      "taqwa",
+      "companion",
+      "refuge"
+    ],
+    "is_featured": true,
+    "audio_traditional": null,
+    "audio_gentle": null,
+    "verified": false,
+    "verified_by": "",
+    "verified_date": "",
+    "source_page": "sunnah.com/hisn:207",
+    "review_flag": "Added from Hisn al-Muslim 207 (travel). Full journey supplication (Muslim 1342). Proofread the 'fī safarinā hādhā' portion verbatim against sunnah.com/hisn:207 before verifying."
   }
 ];
