@@ -47,3 +47,14 @@ export async function setGroupMeta(groupId, patch) {
   await writeAll(all);
   return all[groupId];
 }
+
+const WELCOME_DISMISSED_KEY = "safar_welcome_group_dismissed_v1";
+
+export async function isWelcomeGroupDismissed() {
+  try { return (await AsyncStorage.getItem(WELCOME_DISMISSED_KEY)) === "true"; }
+  catch (_) { return false; }
+}
+
+export async function dismissWelcomeGroup() {
+  try { await AsyncStorage.setItem(WELCOME_DISMISSED_KEY, "true"); } catch (_) {}
+}

@@ -31,7 +31,7 @@ import {
   getCurrentUser, subscribeToGroupMilestones, postMilestoneWithPhoto,
   addAmeen, generateInviteCode,
 } from "../firebase";
-import { getGroupMeta, setGroupMeta } from "../groupMetaStore";
+import { getGroupMeta, setGroupMeta, dismissWelcomeGroup } from "../groupMetaStore";
 import { UserAvatar } from "./ConnectionsScreen";
 
 const SERIF = "SourceSerif4-Regular";
@@ -58,11 +58,20 @@ const EX_MEMBERS = {
   u4: { uid: "u4", displayName: "You" },
   u5: { uid: "u5", displayName: "Yusuf Ibrahim" },
   u6: { uid: "u6", displayName: "Amina Bello" },
+  safar: { uid: "safar", displayName: "Safar" },
 };
 const EX_MILESTONES = [
   { id: "m1", author: "Ahmed Al-Rashid", uid: "u2", text: "Completed Tawaf al-Qudum, alhamdulillah", time: "2h ago", ameen: ["u3", "u4"], link: null },
   { id: "m2", author: "Fatima Hassan",   uid: "u1", text: "Making dua at Maqam Ibrahim right now", time: "4h ago", ameen: ["u2"], link: "https://sunnah.com/bukhari:1613", linkTitle: "Dua for Tawaf" },
   { id: "m3", author: "Maryam Khan",     uid: "u3", text: "First time seeing the Kaaba. Subhanallah.", time: "6h ago", ameen: ["u1", "u2", "u4"], link: null },
+];
+
+const WELCOME_MILESTONES = [
+  { id: "w1", author: "Safar", uid: "safar", text: "Assalamu alaikum, and welcome to Safar. We're honoured to walk this journey with you.", time: "now", ameen: [], link: null },
+  { id: "w2", author: "Safar", uid: "safar", text: "Groups keep you close to the people you're travelling with — your family, your travel group, or loved ones praying for you back home.", time: "now", ameen: [], link: null },
+  { id: "w3", author: "Safar", uid: "safar", text: "Share milestones as you go, like 'Completed Tawaf, alhamdulillah.' Everyone can tap Say Ameen to your duas, and you can add a photo or a dua link.", time: "now", ameen: [], link: null },
+  { id: "w4", author: "Safar", uid: "safar", text: "Tap + Share below to post your first milestone. Use the members row to invite people, or the menu in the top corner for an invite code.", time: "now", ameen: [], link: null },
+  { id: "w5", author: "Safar", uid: "safar", text: "May Allah accept your Hajj and Umrah and make every step easy. We're always here if you need us. — The Safar Team", time: "now", ameen: [], link: null },
 ];
 
 function timeAgoFromTimestamp(ts) {
@@ -185,7 +194,7 @@ export default function GroupDetailScreen({ route, navigation }) {
   const [meta, setMeta] = useState(null);
 
   const [realMilestones, setRealMilestones] = useState([]);
-  const [exMilestones,   setExMilestones]   = useState(group?.id === "ex1" ? EX_MILESTONES : []);
+  const [exMilestones,   setExMilestones]   = useState(group?.isWelcome ? WELCOME_MILESTONES : (group?.id === "ex1" ? EX_MILESTONES : []));
   const [removedUids,    setRemovedUids]    = useState([]);
 
   const [showMenu,   setShowMenu]   = useState(false);
@@ -298,10 +307,15 @@ export default function GroupDetailScreen({ route, navigation }) {
 
   const doDeleteGroup = () => {
     setShowMenu(false);
-    Alert.alert("Delete group", `Delete ${groupName}? This cannot be undone.`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => navigation?.goBack?.() },
-    ]);
+    const isWelcome = group?.isWelcome;
+    Alert.alert(
+      isWelcome ? "Remove welcome group" : "Delete group",
+      isWelcome ? "Remove the Welcome to Safar group? You won't see it again." : `Delete ${groupName}? This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: isWelcome ? "Remove" : "Delete", style: "destructive", onPress: async () => { if (isWelcome) { await dismissWelcomeGroup(); } navigation?.goBack?.(); } },
+      ]
+    );
   };
 
   const chooseIconAvatar = async () => {

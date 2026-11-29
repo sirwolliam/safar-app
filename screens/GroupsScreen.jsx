@@ -24,7 +24,7 @@ import HeaderPatternBg from "../HeaderPatternBg";
 import {
   getCurrentUser, subscribeToUserGroups, createGroup, joinGroupByCode,
 } from "../firebase";
-import { getAllGroupMeta } from "../groupMetaStore";
+import { getAllGroupMeta, isWelcomeGroupDismissed } from "../groupMetaStore";
 
 const SERIF = "SourceSerif4-Regular";
 const { width: SW } = Dimensions.get("window");
@@ -56,6 +56,15 @@ const INIT_GROUPS = [
   { id: "ex1", name: "Our Pilgrimage Family", memberUids: ["u1","u2","u3","u4"], isExample: true, ownerUid: "u4" },
   { id: "ex2", name: "Riyadh Travel Group",   memberUids: ["u2","u4","u5","u6"], isExample: true, ownerUid: "u2" },
 ];
+
+const WELCOME_GROUP = {
+  id: "safar-welcome",
+  name: "Welcome to Safar",
+  memberUids: ["safar", "u4"],
+  isExample: true,
+  isWelcome: true,
+  ownerUid: "u4",
+};
 
 // ── Group avatar — icon (default), initials, or a chosen photo. Mirrors
 // GroupDetailScreen's GroupAvatar; duplicated rather than shared since it's
@@ -121,6 +130,7 @@ export default function GroupsScreen({ navigation, route }) {
   const [joinLoading,setJoinLoading]= useState(false);
   const [joinError,  setJoinError]  = useState("");
   const [creating,   setCreating]   = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
     if (!currentUser?.uid) return;
@@ -131,6 +141,7 @@ export default function GroupsScreen({ navigation, route }) {
     useCallback(() => {
       let active = true;
       getAllGroupMeta().then(m => { if (active) setMetaMap(m); });
+      isWelcomeGroupDismissed().then(d => { if (active) setShowWelcome(!d); });
       return () => { active = false; };
     }, [])
   );
@@ -140,13 +151,17 @@ export default function GroupsScreen({ navigation, route }) {
   const groups = allGroups.filter(g =>
     filter === "mine" ? g.ownerUid === (currentUser?.uid ?? "u4") : g.ownerUid !== (currentUser?.uid ?? "u4")
   );
+  const displayGroups = (filter === "mine" && showWelcome) ? [WELCOME_GROUP, ...groups] : groups;
 
   const memberCountFor = (g) => (g.memberUids ?? g.members ?? []).length;
   // Real groups don't have a fetched "latest milestone" on the list screen
   // yet — that would mean subscribing per group here, which is wasteful.
   // Shows once a group has actually been opened and posted to, or once
   // real Firebase is wired with a proper "latest milestone" query.
-  const latestFor = (g) => (g.id === "ex1" ? EX_MILESTONES[0] : null);
+  const latestFor = (g) => {
+    if (g.isWelcome) return { author: "Safar", text: "Welcome! Tap to see how groups work.", time: "now" };
+    return g.id === "ex1" ? EX_MILESTONES[0] : null;
+  };
 
   const doCreate = async () => {
     if (!newName.trim() || creating) return;
@@ -219,7 +234,7 @@ export default function GroupsScreen({ navigation, route }) {
           </View>
         ) : null}
 
-        {groups.length === 0 ? (
+        {displayGroups.length === 0 ? (
           <View style={styles.emptyFilter}>
             <Text style={styles.emptyFilterTxt}>
               {filter === "mine" ? "You haven't created any groups yet." : "No groups have been shared with you yet."}
@@ -227,7 +242,7 @@ export default function GroupsScreen({ navigation, route }) {
           </View>
         ) : null}
 
-        {groups.map(g => (
+        {displayGroups.map(g => (
           <GroupCard
             key={g.id}
             group={g}
