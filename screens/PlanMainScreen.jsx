@@ -10,6 +10,7 @@ import {
   ListChecks, Compass, ShoppingBag, AddressBook,
   PlayCircle, Link, PushPin, NotePencil, CurrencyDollar, CalendarBlank,
   MagnifyingGlass,
+  Star,
 } from "phosphor-react-native";
 
 const SERIF = "SourceSerif4-Regular";
@@ -88,6 +89,13 @@ export default function PlanMainScreen({ navigation }) {
         >
           <MagnifyingGlass size={18} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.favBtn, { top: insets.top + 14 }]}
+          onPress={() => navigation.navigate("MyBoard", { returnToTab: "Plan" })}
+          activeOpacity={0.8}
+        >
+          <Star size={18} color="#FFFFFF" weight="regular" />
+        </TouchableOpacity>
         <View style={styles.headerContent}>
           <View style={styles.titleRow}>
             <View style={styles.iconBadge}>
@@ -149,6 +157,7 @@ const styles = StyleSheet.create({
   header:        { height: 260, overflow: "hidden", position: "relative", backgroundColor: "#1A1410" },
   backBtn:       { position: "absolute", left: 18, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   searchBtn:     { position: "absolute", right: 18, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
+  favBtn: { position: "absolute", right: 64, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   headerContent: { position: "absolute", bottom: 22, left: 20, right: 20 },
   titleRow:      { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
   iconBadge:     { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: "#C8A96A", alignItems: "center", justifyContent: "center" },
