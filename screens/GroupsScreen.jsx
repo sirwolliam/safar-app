@@ -91,12 +91,17 @@ function GroupAvatar({ meta, name, size = 48 }) {
 // ── Group card ──────────────────────────────────────────────────────────────
 function GroupCard({ group, meta, name, memberCount, latest, onPress }) {
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
+    <TouchableOpacity style={group.isWelcome ? [styles.card, styles.cardWelcome] : styles.card} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.cardIcon}>
         <GroupAvatar meta={meta} name={name} size={48} />
       </View>
       <View style={styles.cardInfo}>
-        <Text style={styles.cardName} numberOfLines={1}>{name}</Text>
+        <View style={styles.cardNameRow}>
+          <Text style={styles.cardName} numberOfLines={1}>{name}</Text>
+          {group.isWelcome ? (
+            <View style={styles.startBadge}><Text style={styles.startBadgeTxt}>START HERE</Text></View>
+          ) : null}
+        </View>
         {latest ? (
           <Text style={styles.cardPreview} numberOfLines={1}>
             {latest.author.split(" ")[0]}: {latest.text}
@@ -207,6 +212,7 @@ export default function GroupsScreen({ navigation, route }) {
           </TouchableOpacity>
         </View>
         <Text style={styles.headerTitle}>Groups</Text>
+        <Text style={styles.headerSub}>Stay close to the people you're travelling with</Text>
       </View>
 
       {/* ── My Groups / Shared with Me ── */}
@@ -227,6 +233,15 @@ export default function GroupsScreen({ navigation, route }) {
         </TouchableOpacity>
       </View>
 
+      {displayGroups.length > 0 ? (
+        <View style={styles.createWrap}>
+          <TouchableOpacity style={styles.createBtn} onPress={() => setShowCreate(true)} activeOpacity={0.88}>
+            <Plus size={18} color="#FFFFFF" weight="bold" />
+            <Text style={styles.createBtnTxt}>Create a group</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {usingEx ? (
           <View style={styles.notice}>
@@ -235,10 +250,29 @@ export default function GroupsScreen({ navigation, route }) {
         ) : null}
 
         {displayGroups.length === 0 ? (
-          <View style={styles.emptyFilter}>
-            <Text style={styles.emptyFilterTxt}>
-              {filter === "mine" ? "You haven't created any groups yet." : "No groups have been shared with you yet."}
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <UsersThree size={36} color={SAGE} weight="regular" />
+            </View>
+            <Text style={styles.emptyTitle}>
+              {filter === "mine" ? "Start your first group" : "Nothing shared yet"}
             </Text>
+            <Text style={styles.emptyBody}>
+              {filter === "mine"
+                ? "Create a group to coordinate with your travel party — share milestones, duas and key contacts in one place."
+                : "When someone adds you to their group, it will appear here."}
+            </Text>
+            {filter === "mine" ? (
+              <>
+                <TouchableOpacity style={styles.emptyPrimary} onPress={() => setShowCreate(true)} activeOpacity={0.88}>
+                  <Plus size={16} color="#FFFFFF" weight="bold" />
+                  <Text style={styles.emptyPrimaryTxt}>Create a group</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.emptySecondary} onPress={() => setShowJoin(true)} activeOpacity={0.8}>
+                  <Text style={styles.emptySecondaryTxt}>Join with a code</Text>
+                </TouchableOpacity>
+              </>
+            ) : null}
           </View>
         ) : null}
 
@@ -358,6 +392,7 @@ const styles = StyleSheet.create({
   headerTopRow: { flexDirection:"row", alignItems:"center", justifyContent:"space-between" },
   headerBtn: { width:36, height:36, borderRadius:18, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
   headerTitle: { fontFamily:SERIF, fontSize:38, color:CARD_BG, textAlign:"center", marginTop:12 },
+  headerSub: { fontSize:14, color:"rgba(253,250,244,0.82)", textAlign:"center", marginTop:4 },
 
   filterRow: { flexDirection:"row", gap:8, backgroundColor:PAGE_BG, paddingHorizontal:16, paddingTop:16, paddingBottom:4 },
   filterPill: { flex:1, alignItems:"center", paddingVertical:10, borderRadius:20, backgroundColor:CARD_BG, borderWidth:1, borderColor:BORDER },
@@ -370,8 +405,6 @@ const styles = StyleSheet.create({
   notice: { backgroundColor:"#EEE4CB", borderRadius:12, borderWidth:1, borderColor:"#DDD0A8", padding:14, marginBottom:12 },
   noticeTxt: { fontSize:13, color:"#6B5020", fontWeight:"500", lineHeight:19 },
 
-  emptyFilter: { alignItems:"center", paddingVertical:36 },
-  emptyFilterTxt: { fontSize:15, color:TEXT_MUTED, textAlign:"center" },
 
   card: {
     flexDirection:"row", alignItems:"center", backgroundColor:CARD_BG, borderRadius:16,
@@ -380,10 +413,28 @@ const styles = StyleSheet.create({
   },
   cardIcon: { marginRight:14 },
   cardInfo: { flex:1, marginRight:8 },
-  cardName: { fontSize:17, fontWeight:"700", color:TEXT, marginBottom:3 },
+  cardName: { fontSize:17, fontWeight:"700", color:TEXT, flexShrink:1 },
   cardPreview: { fontSize:14, color:TEXT_MUTED, marginBottom:3 },
   cardPreviewEmpty: { fontSize:14, color:TEXT_SEC, fontStyle:"italic", marginBottom:3 },
   cardMeta: { fontSize:12, color:TEXT_SEC },
+
+  cardWelcome: { borderColor:"#C8A96A", borderWidth:1.5 },
+  cardNameRow: { flexDirection:"row", alignItems:"center", gap:8, marginBottom:3 },
+  startBadge: { backgroundColor:"#C8A96A", borderRadius:6, paddingHorizontal:7, paddingVertical:2 },
+  startBadgeTxt: { fontSize:9, fontWeight:"700", letterSpacing:0.8, color:"#4A3410" },
+
+  createWrap: { paddingHorizontal:16, paddingTop:8, paddingBottom:4 },
+  createBtn: { flexDirection:"row", alignItems:"center", justifyContent:"center", gap:8, backgroundColor:SAGE, borderRadius:14, paddingVertical:13 },
+  createBtnTxt: { fontSize:15, fontWeight:"700", color:"#FFFFFF" },
+
+  emptyState: { alignItems:"center", paddingTop:48, paddingHorizontal:32 },
+  emptyIcon: { width:72, height:72, borderRadius:36, backgroundColor:"#4A5C4814", alignItems:"center", justifyContent:"center", marginBottom:16 },
+  emptyTitle: { fontFamily:SERIF, fontSize:20, color:TEXT, marginBottom:8, textAlign:"center" },
+  emptyBody: { fontSize:14, color:TEXT_MUTED, textAlign:"center", lineHeight:21, marginBottom:20 },
+  emptyPrimary: { flexDirection:"row", alignItems:"center", justifyContent:"center", gap:8, backgroundColor:SAGE, borderRadius:14, paddingVertical:13, paddingHorizontal:28, marginBottom:10 },
+  emptyPrimaryTxt: { fontSize:15, fontWeight:"700", color:"#FFFFFF" },
+  emptySecondary: { paddingVertical:10, paddingHorizontal:20 },
+  emptySecondaryTxt: { fontSize:14, fontWeight:"600", color:SAGE },
 
   overlay: { flex:1, backgroundColor:"rgba(26,20,16,0.4)", justifyContent:"center", alignItems:"center" },
   addSheet: { backgroundColor:CARD_BG, borderRadius:16, borderWidth:1, borderColor:BORDER, width:240, overflow:"hidden" },
