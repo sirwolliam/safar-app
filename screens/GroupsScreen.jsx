@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { CaretLeft, CaretRight, Plus, UsersThree } from "phosphor-react-native";
 import HeaderPatternBg from "../HeaderPatternBg";
+import { UserAvatar } from "./ConnectionsScreen";
 import {
   getCurrentUser, subscribeToUserGroups, createGroup, joinGroupByCode,
 } from "../firebase";
@@ -66,6 +67,14 @@ const WELCOME_GROUP = {
   ownerUid: "u4",
 };
 
+// Member uid -> display name, for the avatar stack on each card (demo data;
+// real groups will carry member names once Firebase is live).
+const EX_MEMBERS = {
+  u1: "Fatima Hassan", u2: "Ahmed Al-Rashid", u3: "Maryam Khan",
+  u4: "You", u5: "Yusuf Ibrahim", u6: "Amina Bello", safar: "Safar",
+};
+function uidToName(uid) { return EX_MEMBERS[uid] ?? "Member"; }
+
 // ── Group avatar — icon (default), initials, or a chosen photo. Mirrors
 // GroupDetailScreen's GroupAvatar; duplicated rather than shared since it's
 // ~15 lines and both files already read from the same groupMetaStore. ────────
@@ -84,6 +93,28 @@ function GroupAvatar({ meta, name, size = 48 }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: CONNECT, alignItems: "center", justifyContent: "center" }}>
       <UsersThree size={size * 0.46} color="#C8A96A" weight="regular" />
+    </View>
+  );
+}
+
+// ── Member avatar stack ───────────────────────────────────────────────────────
+function MemberStack({ uids, max = 4 }) {
+  const list = uids ?? [];
+  const shown = list.slice(0, max);
+  const extra = list.length - shown.length;
+  if (shown.length === 0) return null;
+  return (
+    <View style={styles.stackRow}>
+      {shown.map((uid, i) => (
+        <View key={uid} style={i === 0 ? styles.stackAvatar : styles.stackAvatarOverlap}>
+          <UserAvatar name={uidToName(uid)} size={28} />
+        </View>
+      ))}
+      {extra > 0 ? (
+        <View style={styles.stackMore}>
+          <Text style={styles.stackMoreTxt}>+{extra}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -109,9 +140,10 @@ function GroupCard({ group, meta, name, memberCount, latest, onPress }) {
         ) : (
           <Text style={styles.cardPreviewEmpty}>No milestones yet</Text>
         )}
-        <Text style={styles.cardMeta}>
-          {memberCount} member{memberCount === 1 ? "" : "s"}{latest ? `  ·  ${latest.time}` : ""}
-        </Text>
+        <View style={styles.cardBottomRow}>
+          <MemberStack uids={group.memberUids ?? group.members ?? []} />
+          {latest ? <Text style={styles.cardTime}>{latest.time}</Text> : null}
+        </View>
       </View>
       <CaretRight size={18} color={BORDER} weight="bold" />
     </TouchableOpacity>
@@ -417,6 +449,14 @@ const styles = StyleSheet.create({
   cardPreview: { fontSize:14, color:TEXT_MUTED, marginBottom:3 },
   cardPreviewEmpty: { fontSize:14, color:TEXT_SEC, fontStyle:"italic", marginBottom:3 },
   cardMeta: { fontSize:12, color:TEXT_SEC },
+
+  cardBottomRow: { flexDirection:"row", alignItems:"center", gap:8, marginTop:4 },
+  cardTime: { fontSize:12, color:TEXT_SEC },
+  stackRow: { flexDirection:"row", alignItems:"center" },
+  stackAvatar: { borderWidth:2, borderColor:CARD_BG, borderRadius:16 },
+  stackAvatarOverlap: { borderWidth:2, borderColor:CARD_BG, borderRadius:16, marginLeft:-10 },
+  stackMore: { width:28, height:28, borderRadius:14, backgroundColor:"#EDE4D4", borderWidth:2, borderColor:CARD_BG, marginLeft:-10, alignItems:"center", justifyContent:"center" },
+  stackMoreTxt: { fontSize:11, fontWeight:"700", color:TEXT_MUTED },
 
   cardWelcome: { borderColor:"#C8A96A", borderWidth:1.5 },
   cardNameRow: { flexDirection:"row", alignItems:"center", gap:8, marginBottom:3 },
