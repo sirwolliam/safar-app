@@ -190,6 +190,12 @@ export async function toggleBookmarkCard(sourceType, sourceId, extraFields = {})
   }
 }
 
+export async function setContactBookmarked(id, value, extraFields = {}) {
+  await removeBookmarkCard("contact", id);
+  if (value) return addBookmarkCard("contact", id, extraFields);
+  return readBoard();
+}
+
 // ── Dua bookmark exports (backward-compatible signatures) ────────────────────
 
 export async function getDuaBookmarks() {

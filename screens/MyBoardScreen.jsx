@@ -16,7 +16,7 @@ import {
   CaretLeft, Plus, Star,
   NotePencil, ListChecks, HandsPraying, LinkSimple,
   VideoCamera, Headphones,
-  Sparkle, Trash, PencilSimple, Check,
+  Sparkle, Trash, PencilSimple, Check, AddressBook,
 } from "phosphor-react-native";
 import HeaderPatternBg from "../HeaderPatternBg";
 import {
@@ -31,6 +31,7 @@ const { width: SW } = Dimensions.get("window");
 const CATEGORIES = [
   { key: "all",       label: "All",        color: "#8A7D6A", Icon: null },
   { key: "dua",       label: "Duas",       color: "#C8A96A", Icon: HandsPraying },
+  { key: "contact",   label: "Contacts",   color: "#584260", Icon: AddressBook },
   { key: "note",      label: "Notes",      color: "#66572E", Icon: NotePencil },
   { key: "checklist", label: "Checklists", color: "#4A5C48", Icon: ListChecks },
   { key: "video",     label: "Videos",     color: "#B8524A", Icon: VideoCamera },
@@ -48,6 +49,7 @@ const ADD_TYPES = [
 
 function getCardCategory(card) {
   if (card.type === "bookmark" && card.sourceType === "dua") return "dua";
+  if (card.type === "bookmark" && card.sourceType === "contact") return "contact";
   if (card.type === "bookmark" && card.sourceType === "media") {
     if (card.sourceCategory === "video") return "video";
     if (card.sourceCategory === "podcast") return "podcast";
@@ -110,6 +112,11 @@ function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
   if (card.type === "link") return wrap(
     <>{card.title ? <Text style={cf.cardTitle} numberOfLines={2}>{card.title}</Text> : null}
     {card.url ? <Text style={cf.linkUrl} numberOfLines={1}>{card.url.replace("https://", "")}</Text> : null}</>
+  );
+  if (card.type === "bookmark" && card.sourceType === "contact") return wrap(
+    <>{card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={1}>{card.sourceTitle}</Text> : null}
+    {card.sourceRole ? <Text style={cf.cardBody} numberOfLines={1}>{card.sourceRole}</Text> : null}
+    {card.sourcePhone ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourcePhone}</Text> : null}</>
   );
   if (card.type === "bookmark") return wrap(
     <>{card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
@@ -414,6 +421,11 @@ export default function MyBoardScreen({ navigation, route }) {
   const openEdit = (card) => { setEditCard(card); setShowModal(true); };
 
   const handleTap = (card) => {
+    if (card.type === "bookmark" && card.sourceType === "contact") {
+      if (card.sourcePhone) { Linking.openURL("tel:" + card.sourcePhone); return; }
+      navigation?.getParent?.()?.navigate?.("Connect", { screen: "MyContacts", params: { returnToTab: "Plan" } });
+      return;
+    }
     if (card.type === "bookmark" && card.sourceType === "dua" && card.sourceId) {
       const dua = getDuaById(card.sourceId);
       if (dua) { navigation?.navigate?.("DuaDetail", { dua, allDuas: [dua], currentIndex: 0 }); return; }

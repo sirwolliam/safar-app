@@ -31,6 +31,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HeaderPatternBg from "../HeaderPatternBg";
 import SafarAssistCard from "../SafarAssistCard";
+import { setContactBookmarked } from "../bookmarkStore";
 import {
   CaretLeft, Plus, MagnifyingGlass, X, Star, Phone, ChatCircle,
   EnvelopeSimple, Note, PencilSimple, Trash, Camera,
@@ -384,9 +385,19 @@ export default function MyContactsScreen({ navigation, route }) {
   }, []);
 
   const addContact    = c  => { save([...contacts, c]); setShowModal(false); };
-  const updateContact = c  => { save(contacts.map(x => x.id === c.id ? c : x)); setEditContact(null); setShowModal(false); };
-  const deleteContact = id => save(contacts.filter(c => c.id !== id));
-  const starContact   = id => save(contacts.map(c => c.id === id ? { ...c, starred: !c.starred } : c));
+  const updateContact = c  => {
+    save(contacts.map(x => x.id === c.id ? c : x));
+    setContactBookmarked(c.id, !!c.starred, { sourceTitle: c.name, sourceRole: c.role, sourcePhone: c.phone, sourceWhatsapp: c.whatsapp, sourceEmail: c.email });
+    setEditContact(null); setShowModal(false);
+  };
+  const deleteContact = id => { save(contacts.filter(c => c.id !== id)); setContactBookmarked(id, false); };
+  const starContact   = id => {
+    const target = contacts.find(c => c.id === id);
+    if (!target) return;
+    const newStarred = !target.starred;
+    save(contacts.map(c => c.id === id ? { ...c, starred: newStarred } : c));
+    setContactBookmarked(id, newStarred, { sourceTitle: target.name, sourceRole: target.role, sourcePhone: target.phone, sourceWhatsapp: target.whatsapp, sourceEmail: target.email });
+  };
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
