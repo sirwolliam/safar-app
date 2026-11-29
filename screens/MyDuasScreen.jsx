@@ -358,7 +358,7 @@ export default function MyDuasScreen({ navigation, route }) {
               weight={activeTab === "favourites" ? "fill" : "regular"}
             />
             <Text style={activeTab === "favourites" ? [styles.tabLabel, styles.tabLabelActive] : styles.tabLabel}>
-              Favourites
+              Favorites
             </Text>
           </TouchableOpacity>
 
@@ -491,7 +491,7 @@ export default function MyDuasScreen({ navigation, route }) {
           favDuas.length === 0 ? (
             <View style={styles.emptyTab}>
               <Star size={48} color="#C8A96A" weight="regular" />
-              <Text style={styles.favEmptyTitle}>Your favourite duas</Text>
+              <Text style={styles.favEmptyTitle}>Your favorite duas</Text>
               <Text style={styles.favEmptySub}>{"Tap the star on any dua to save it here."}</Text>
             </View>
           ) : (
