@@ -3,7 +3,7 @@
  * Tabs: Home · Plan · Learn · Practice · Connect
  */
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Platform, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Platform, ActivityIndicator, Appearance } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator }          from "@react-navigation/bottom-tabs";
@@ -73,6 +73,9 @@ import QuizResultsScreen        from "./screens/QuizResultsScreen";
 import { AccessibilityProvider } from "./AccessibilityContext";
 import { ToastHost } from "./Toast";
 import { colors, spacing, shadows, typography } from "./theme";
+
+// App is light-only (all colors hardcoded) — stop iOS applying dark-mode treatment to native chrome.
+Appearance.setColorScheme("light");
 
 const SERIF = "SourceSerif4-Regular";
 const ICON_INACTIVE = "#8A7E6A";

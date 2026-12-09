@@ -115,8 +115,11 @@ export async function toggleItemChecked(categoryId, itemId) {
 
 export async function getCategoryProgress(categoryId) {
   const category = CHECKLIST_ITEMS[categoryId];
-  let total = category ? category.items.length : 0;
-  if (!category) {
+  let total = 0;
+  if (category) {
+    const added = await getAddedItems(categoryId);
+    total = category.items.length + added.length;
+  } else {
     const custom = (await readCustom()).find((l) => l.id === categoryId);
     total = custom ? custom.items.length : 0;
   }
@@ -126,11 +129,13 @@ export async function getCategoryProgress(categoryId) {
 
 export async function getAllCategoryProgress() {
   const progress = await readProgress();
+  const added = await readAdded();
   const result = {};
   for (const categoryId of Object.keys(CHECKLIST_ITEMS)) {
     const category = CHECKLIST_ITEMS[categoryId];
     const checked = Array.isArray(progress[categoryId]) ? progress[categoryId] : [];
-    result[categoryId] = { checked: checked.length, total: category.items.length };
+    const extra = Array.isArray(added[categoryId]) ? added[categoryId].length : 0;
+    result[categoryId] = { checked: checked.length, total: category.items.length + extra };
   }
   for (const list of await readCustom()) {
     const checked = Array.isArray(progress[list.id]) ? progress[list.id] : [];
@@ -231,11 +236,68 @@ export async function deleteCustomItem(listId, itemId) {
   return true;
 }
 
+// ── User-added items on built-in categories ──────────────────────────────────
+// Lets users append their own items to the built-in lists (e.g. an extra item
+// under a Packing section). Stored apart from the static CHECKLIST_ITEMS.
+// Schema: { [categoryId]: [{ id, label, section }] }. `section` matches a built-in
+// section name for grouped lists (Packing), or null for flat lists. Checked state
+// lives in the shared progress object, keyed by item id.
+
+const ADDED_ITEMS_KEY = "safar_checklist_added_items_v1";
+
+async function readAdded() {
+  try {
+    const raw = await AsyncStorage.getItem(ADDED_ITEMS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (typeof parsed !== "object" || Array.isArray(parsed) || parsed === null) return {};
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+async function writeAdded(map) {
+  try { await AsyncStorage.setItem(ADDED_ITEMS_KEY, JSON.stringify(map)); } catch {}
+  return map;
+}
+
+export async function getAddedItems(categoryId) {
+  const map = await readAdded();
+  const list = map[categoryId];
+  return Array.isArray(list) ? list : [];
+}
+
+export async function addCategoryItem(categoryId, label, section) {
+  const trimmed = typeof label === "string" ? label.trim() : "";
+  if (!trimmed) return null;
+  const map = await readAdded();
+  const current = Array.isArray(map[categoryId]) ? map[categoryId] : [];
+  const item = { id: makeId("aitem-"), label: trimmed, section: section ?? null };
+  await writeAdded({ ...map, [categoryId]: [...current, item] });
+  return { ...item, added: true };
+}
+
+export async function deleteCategoryItem(categoryId, itemId) {
+  const map = await readAdded();
+  const current = Array.isArray(map[categoryId]) ? map[categoryId] : [];
+  const next = current.filter((it) => it.id !== itemId);
+  if (next.length === current.length) return false;
+  await writeAdded({ ...map, [categoryId]: next });
+  const progress = await readProgress();
+  const checked = Array.isArray(progress[categoryId]) ? progress[categoryId] : null;
+  if (checked && checked.includes(itemId)) {
+    await writeProgress({ ...progress, [categoryId]: checked.filter((id) => id !== itemId) });
+  }
+  return true;
+}
+
 // Unified lookup for the detail screen: built-in or custom, or null.
 export async function getChecklistById(id) {
   if (Object.prototype.hasOwnProperty.call(CHECKLIST_ITEMS, id)) {
     const category = CHECKLIST_ITEMS[id];
-    return { id, title: category.title, items: category.items, isCustom: false };
+    const added = (await getAddedItems(id)).map((it) => ({ ...it, added: true }));
+    return { id, title: category.title, items: [...category.items, ...added], isCustom: false };
   }
   const custom = (await readCustom()).find((l) => l.id === id);
   return custom ? { id: custom.id, title: custom.title, items: custom.items, isCustom: true } : null;

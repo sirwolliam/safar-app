@@ -33,6 +33,7 @@ import {
 } from "../firebase";
 import { getGroupMeta, setGroupMeta, dismissWelcomeGroup } from "../groupMetaStore";
 import { UserAvatar } from "./ConnectionsScreen";
+import { AVATARS, getAvatarSrc } from "../avatars";
 
 const SERIF = "SourceSerif4-Regular";
 const MAX_CHARS = 280;
@@ -89,6 +90,12 @@ function timeAgoFromTimestamp(ts) {
 function GroupAvatar({ meta, name, size = 44 }) {
   if (meta?.avatarMode === "photo" && meta?.photoUri) {
     return <Image source={{ uri: meta.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  }
+  if (meta?.avatarMode === "avatar" && meta?.avatarKey) {
+    const src = getAvatarSrc(meta.avatarKey);
+    if (src) {
+      return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+    }
   }
   if (meta?.avatarMode === "initials") {
     const initials = (name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase()).join("") || "S";
@@ -341,6 +348,11 @@ export default function GroupDetailScreen({ route, navigation }) {
     } catch (_) {
       Alert.alert("Coming soon", "Custom group photos will be available in the full app release.");
     }
+  };
+
+  const chooseAvatarImage = async (key) => {
+    const m = await setGroupMeta(group.id, { avatarMode: "avatar", avatarKey: key });
+    setMeta(m);
   };
 
   return (
@@ -604,6 +616,23 @@ export default function GroupDetailScreen({ route, navigation }) {
               ) : null}
             </TouchableOpacity>
 
+            <Text style={styles.avatarGridLabel}>Or pick an icon</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.avatarPickRow}>
+              {AVATARS.map(a => {
+                const sel = meta?.avatarMode === "avatar" && meta?.avatarKey === a.key;
+                return (
+                  <TouchableOpacity
+                    key={a.key}
+                    style={sel ? [styles.avatarPickItem, styles.avatarPickItemOn] : styles.avatarPickItem}
+                    onPress={() => chooseAvatarImage(a.key)}
+                    activeOpacity={0.8}
+                  >
+                    <Image source={a.src} style={styles.avatarPickImg} />
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
             <TouchableOpacity style={{ marginTop:16, alignItems:"center", paddingVertical:10 }} onPress={() => setShowAvatar(false)}>
               <Text style={styles.doneTxt}>Done</Text>
             </TouchableOpacity>
@@ -659,6 +688,11 @@ export default function GroupDetailScreen({ route, navigation }) {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
+  avatarGridLabel: { fontSize:11, fontWeight:"700", letterSpacing:1, color:TEXT_SEC, marginTop:16, marginBottom:10, textTransform:"uppercase" },
+  avatarPickRow: { gap:10, paddingVertical:2, paddingRight:4 },
+  avatarPickItem: { width:52, height:52, borderRadius:26, overflow:"hidden", borderWidth:2, borderColor:"transparent" },
+  avatarPickItemOn: { borderColor:SAGE },
+  avatarPickImg: { width:"100%", height:"100%" },
   root: { flex:1, backgroundColor:PAGE_BG },
 
   header: {

@@ -20,9 +20,9 @@ const GRADIENT_LOCS = [0, 0.44, 0.72, 1];
 
 const ROWS = [
   { key: "groups",      Icon: UsersThree,   label: "Groups",      sub: "Coordinate with your travel group",     nav: "stack", target: "Groups"      },
-  { key: "connections", Icon: ShareNetwork, label: "Connections", sub: "People on the journey with you",        nav: "stack", target: "Connections" },
   { key: "contacts",    Icon: AddressBook,  label: "My Contacts", sub: "Hotel, guide, agent and key numbers",   nav: "stack", target: "MyContacts"  },
   { key: "moments",     Icon: ImageSquare,  label: "Moments",     sub: "Share beautiful postcards and prayers",  nav: "stack", target: "Moments"     },
+  { key: "connections", Icon: ShareNetwork, label: "Connections", sub: "People on the journey with you",        nav: "stack", target: "Connections" },
   { key: "share",       Icon: ShareFat,     label: "Share Safar", sub: "Invite friends and family to join you", nav: "share"                         },
 ];
 

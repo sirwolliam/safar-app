@@ -571,7 +571,7 @@ export default function HomeScreen({ navigation }) {
       >
 
         {/* ── TOP BAR ── */}
-        <View style={[s.topBar, { paddingTop: insets.top + 8 }]}>
+        <View style={[s.topBar, { paddingTop: insets.top - 2 }]}>
           <View style={s.topBarLeft}>
             <Text style={s.topBarSalam}>{"As-salamu alaykum"}</Text>
             <Text style={s.topBarName}>{displayName}</Text>
@@ -583,13 +583,13 @@ export default function HomeScreen({ navigation }) {
               <Text style={s.journeyPillText}>
                 {journeyType === "hajj" ? "Hajj" : journeyType === "umrah" ? "Umrah" : "Learning"}
               </Text>
-              <CaretDown size={12} color="#7A9176" weight="bold" />
+              <CaretDown size={12} color="rgba(253,250,244,0.8)" weight="bold" />
             </TouchableOpacity>
           </View>
           <View style={s.topBarRight}>
             <Text style={s.wordmarkPlaceholder}>safar</Text>
             <TouchableOpacity onPress={() => navigation?.navigate?.("Search")} activeOpacity={0.7} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <MagnifyingGlass size={22} color="#1A1410" weight="regular" />
+              <MagnifyingGlass size={22} color="#FDFAF4" weight="regular" />
             </TouchableOpacity>
           </View>
         </View>
@@ -1854,16 +1854,16 @@ const s = StyleSheet.create({
   },
 
   // ── Top bar (parchment greeting + countdown above hero) ───────────────────
-  topBar:         { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingBottom: 0 },
+  topBar:         { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingBottom: 14, backgroundColor: "#4A5C48" },
   topBarLeft:     { flex: 1 },
-  topBarSalam:    { fontSize: 14, color: "#8A7D6A", fontWeight: "500", lineHeight: 18 },
-  topBarName:     { fontFamily: "SourceSerif4-Regular", fontSize: 20, color: "#1A1410", fontWeight: "600", lineHeight: 25, marginTop: 2 },
+  topBarSalam:    { fontSize: 13, color: "rgba(253,250,244,0.82)", fontWeight: "500", lineHeight: 17 },
+  topBarName:     { fontFamily: "SourceSerif4-Regular", fontSize: 18, color: "#FDFAF4", fontWeight: "600", lineHeight: 23, marginTop: 2 },
   topBarRight:    { flexDirection: "row", alignItems: "center", gap: 14 },
   wordmarkPlaceholder: {
     fontFamily: "SourceSerif4-Regular",
     fontSize: 16,
     fontWeight: "600",
-    color: "#1A1410",
+    color: "#FDFAF4",
     letterSpacing: 0.5,
   },
   journeyPill: {
@@ -1871,17 +1871,17 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    marginTop: 6,
+    marginTop: 9,
     backgroundColor: "transparent",
     borderWidth: 1,
-    borderColor: "#7A9176",
+    borderColor: "rgba(253,250,244,0.5)",
     paddingHorizontal: 12,
     paddingVertical: 3,
     borderRadius: 20,
   },
   journeyPillText: {
     fontSize: 12,
-    color: "#7A9176",
+    color: "rgba(253,250,244,0.92)",
     fontWeight: "600",
     letterSpacing: 0.3,
   },

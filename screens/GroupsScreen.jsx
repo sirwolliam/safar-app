@@ -19,13 +19,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
-import { CaretLeft, CaretRight, Plus, UsersThree } from "phosphor-react-native";
+import { CaretLeft, CaretRight, Plus, UsersThree, Camera } from "phosphor-react-native";
 import HeaderPatternBg from "../HeaderPatternBg";
 import { UserAvatar } from "./ConnectionsScreen";
 import {
   getCurrentUser, subscribeToUserGroups, createGroup, joinGroupByCode,
 } from "../firebase";
 import { getAllGroupMeta, isWelcomeGroupDismissed, setGroupMeta } from "../groupMetaStore";
+import { AVATARS, getAvatarSrc } from "../avatars";
 
 const SERIF = "SourceSerif4-Regular";
 const { width: SW } = Dimensions.get("window");
@@ -81,6 +82,12 @@ function uidToName(uid) { return EX_MEMBERS[uid] ?? "Member"; }
 function GroupAvatar({ meta, name, size = 48 }) {
   if (meta?.avatarMode === "photo" && meta?.photoUri) {
     return <Image source={{ uri: meta.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  }
+  if (meta?.avatarMode === "avatar" && meta?.avatarKey) {
+    const src = getAvatarSrc(meta.avatarKey);
+    if (src) {
+      return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+    }
   }
   if (meta?.avatarMode === "initials") {
     const initials = (name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase()).join("") || "S";
@@ -156,7 +163,7 @@ export default function GroupsScreen({ navigation, route }) {
   const currentUser = getCurrentUser();
 
   const [realGroups, setRealGroups] = useState([]);
-  const [exGroups,   setExGroups]   = useState(INIT_GROUPS);
+  const [exGroups] = useState(INIT_GROUPS);
   const [metaMap,    setMetaMap]    = useState({});
   const [filter,     setFilter]     = useState("mine"); // "mine" | "shared"
   const [showAdd,    setShowAdd]    = useState(false);
@@ -170,6 +177,7 @@ export default function GroupsScreen({ navigation, route }) {
   const [showWelcome, setShowWelcome] = useState(false);
   const [newAvatarMode, setNewAvatarMode] = useState("icon");
   const [newPhotoUri,   setNewPhotoUri]   = useState(null);
+  const [newAvatarKey,  setNewAvatarKey]  = useState(null);
 
   useEffect(() => {
     if (!currentUser?.uid) return;
@@ -208,32 +216,29 @@ export default function GroupsScreen({ navigation, route }) {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) { Alert.alert("Permission needed", "Allow photo access to set a group photo."); return; }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1, 1], quality: 0.8 });
-      if (!result.canceled && result.assets?.[0]) { setNewPhotoUri(result.assets[0].uri); setNewAvatarMode("photo"); }
+      if (!result.canceled && result.assets?.[0]) { setNewPhotoUri(result.assets[0].uri); setNewAvatarMode("photo"); setNewAvatarKey(null); }
     } catch (_) {
       Alert.alert("Coming soon", "Custom group photos will be available in the full app release.");
     }
   };
 
-  const resetCreate = () => { setNewName(""); setNewAvatarMode("icon"); setNewPhotoUri(null); };
+  const resetCreate = () => { setNewName(""); setNewAvatarMode("icon"); setNewPhotoUri(null); setNewAvatarKey(null); };
 
   const doCreate = async () => {
     if (!newName.trim() || creating) return;
+    const uid = currentUser?.uid;
+    if (!uid) { Alert.alert("One moment", "Still connecting — please try again in a second."); return; }
     setCreating(true);
     const avatarPatch = { avatarMode: newAvatarMode };
     if (newAvatarMode === "photo" && newPhotoUri) avatarPatch.photoUri = newPhotoUri;
-    if (usingEx) {
-      const id = `local_${Date.now()}`;
-      const g = { id, name: newName.trim(), memberUids: ["u4"], isExample: false, ownerUid: currentUser?.uid ?? "u4" };
-      setExGroups(p => [...p, g]);
+    if (newAvatarMode === "avatar" && newAvatarKey) avatarPatch.avatarKey = newAvatarKey;
+    const created = await createGroup(uid, newName.trim()).catch(() => null);
+    const id = created?.id;
+    if (id) {
       await setGroupMeta(id, avatarPatch);
       setMetaMap(prev => ({ ...prev, [id]: { ...(prev[id] ?? {}), ...avatarPatch } }));
     } else {
-      const created = await createGroup(currentUser?.uid ?? "local", newName.trim()).catch(() => null);
-      const id = created?.id;
-      if (id) {
-        await setGroupMeta(id, avatarPatch);
-        setMetaMap(prev => ({ ...prev, [id]: { ...(prev[id] ?? {}), ...avatarPatch } }));
-      }
+      Alert.alert("Couldn't create group", "Something went wrong saving your group. Please try again.");
     }
     resetCreate();
     setCreating(false);
@@ -373,20 +378,62 @@ export default function GroupsScreen({ navigation, route }) {
             <View style={styles.sheet}>
               <View style={styles.handle} />
               <Text style={styles.mTitle}>New group</Text>
-              <View style={styles.createAvatarRow}>
-                <GroupAvatar meta={{ avatarMode: newAvatarMode, photoUri: newPhotoUri }} name={newName} size={60} />
-                <View style={styles.createAvatarOpts}>
-                  <TouchableOpacity style={newAvatarMode === "icon" ? [styles.avatarChip, styles.avatarChipOn] : styles.avatarChip} onPress={() => { setNewAvatarMode("icon"); setNewPhotoUri(null); }} activeOpacity={0.8}>
-                    <Text style={newAvatarMode === "icon" ? [styles.avatarChipTxt, styles.avatarChipTxtOn] : styles.avatarChipTxt}>Icon</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={newAvatarMode === "initials" ? [styles.avatarChip, styles.avatarChipOn] : styles.avatarChip} onPress={() => { setNewAvatarMode("initials"); setNewPhotoUri(null); }} activeOpacity={0.8}>
-                    <Text style={newAvatarMode === "initials" ? [styles.avatarChipTxt, styles.avatarChipTxtOn] : styles.avatarChipTxt}>Initials</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={newAvatarMode === "photo" ? [styles.avatarChip, styles.avatarChipOn] : styles.avatarChip} onPress={pickCreatePhoto} activeOpacity={0.8}>
-                    <Text style={newAvatarMode === "photo" ? [styles.avatarChipTxt, styles.avatarChipTxtOn] : styles.avatarChipTxt}>Photo</Text>
-                  </TouchableOpacity>
-                </View>
+              <View style={styles.createAvatarBlock}>
+                <GroupAvatar meta={{ avatarMode: newAvatarMode, photoUri: newPhotoUri, avatarKey: newAvatarKey }} name={newName} size={64} />
+                <Text style={styles.createAvatarLabel}>Choose an avatar</Text>
               </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickScroll} contentContainerStyle={styles.pickRow}>
+                <View style={styles.pickItemCol}>
+                  <TouchableOpacity
+                    style={newAvatarMode === "initials" ? [styles.pickCircle, styles.pickCircleOn] : styles.pickCircle}
+                    onPress={() => { setNewAvatarMode("initials"); setNewPhotoUri(null); setNewAvatarKey(null); }}
+                    activeOpacity={0.8}
+                  >
+                    <View style={styles.pickInitialsBox}>
+                      <Text style={styles.pickInitialsTxt}>{(newName || "").trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase()).join("") || "S"}</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <Text style={styles.pickItemLabel}>Initials</Text>
+                </View>
+                <View style={styles.pickItemCol}>
+                  <TouchableOpacity
+                    style={newAvatarMode === "photo" ? [styles.pickCircle, styles.pickCircleOn] : styles.pickCircle}
+                    onPress={pickCreatePhoto}
+                    activeOpacity={0.8}
+                  >
+                    {newPhotoUri ? (
+                      <Image source={{ uri: newPhotoUri }} style={styles.pickImg} />
+                    ) : (
+                      <View style={styles.pickPhotoBox}><Camera size={20} color="#8A7D6A" weight="regular" /></View>
+                    )}
+                  </TouchableOpacity>
+                  <Text style={styles.pickItemLabel}>Photo</Text>
+                </View>
+                <View style={styles.pickItemCol}>
+                  <TouchableOpacity
+                    style={newAvatarMode === "icon" ? [styles.pickCircle, styles.pickCircleOn] : styles.pickCircle}
+                    onPress={() => { setNewAvatarMode("icon"); setNewPhotoUri(null); setNewAvatarKey(null); }}
+                    activeOpacity={0.8}
+                  >
+                    <View style={styles.pickIconBox}><UsersThree size={22} color="#C8A96A" weight="regular" /></View>
+                  </TouchableOpacity>
+                  <Text style={styles.pickItemLabel}>Icon</Text>
+                </View>
+                {AVATARS.map(a => {
+                  const sel = newAvatarMode === "avatar" && newAvatarKey === a.key;
+                  return (
+                    <View key={a.key} style={styles.pickItemCol}>
+                      <TouchableOpacity
+                        style={sel ? [styles.pickCircle, styles.pickCircleOn] : styles.pickCircle}
+                        onPress={() => { setNewAvatarMode("avatar"); setNewAvatarKey(a.key); setNewPhotoUri(null); }}
+                        activeOpacity={0.8}
+                      >
+                        <Image source={a.src} style={styles.pickImg} />
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+              </ScrollView>
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Family Hajj 2026"
@@ -528,12 +575,19 @@ const styles = StyleSheet.create({
   mTitle: { fontFamily:SERIF, fontSize:20, color:TEXT, marginBottom:4 },
   mSub: { fontSize:14, color:TEXT_MUTED, marginBottom:14 },
   input: { backgroundColor:PAGE_BG, borderRadius:12, borderWidth:1, borderColor:BORDER, padding:14, fontSize:16, color:TEXT, marginBottom:16 },
-  createAvatarRow: { flexDirection:"row", alignItems:"center", gap:14, marginBottom:16 },
-  createAvatarOpts: { flex:1, flexDirection:"row", gap:8 },
-  avatarChip: { flex:1, alignItems:"center", paddingVertical:9, borderRadius:10, borderWidth:1, borderColor:BORDER, backgroundColor:PAGE_BG },
-  avatarChipOn: { backgroundColor:SAGE, borderColor:SAGE },
-  avatarChipTxt: { fontSize:13, fontWeight:"600", color:TEXT_MUTED },
-  avatarChipTxtOn: { color:"#FFFFFF" },
+  createAvatarBlock: { alignItems:"center", gap:8, marginBottom:12 },
+  createAvatarLabel: { fontSize:12, fontWeight:"600", letterSpacing:0.5, color:TEXT_SEC, textTransform:"uppercase" },
+  pickScroll: { marginBottom:16 },
+  pickRow: { gap:10, paddingVertical:2, paddingRight:4, alignItems:"flex-start" },
+  pickItemCol: { alignItems:"center", gap:6, width:54 },
+  pickItemLabel: { fontSize:11, fontWeight:"600", color:TEXT_SEC },
+  pickCircle: { width:52, height:52, borderRadius:26, overflow:"hidden", borderWidth:2, borderColor:"transparent" },
+  pickCircleOn: { borderColor:SAGE },
+  pickIconBox: { width:"100%", height:"100%", backgroundColor:CONNECT, alignItems:"center", justifyContent:"center" },
+  pickInitialsBox: { width:"100%", height:"100%", backgroundColor:"#C8A96A", alignItems:"center", justifyContent:"center" },
+  pickInitialsTxt: { fontSize:17, fontWeight:"700", color:"#FFFFFF" },
+  pickPhotoBox: { width:"100%", height:"100%", backgroundColor:PAGE_BG, alignItems:"center", justifyContent:"center" },
+  pickImg: { width:"100%", height:"100%" },
   codeInput: { fontFamily:SERIF, fontSize:22, textAlign:"center", letterSpacing:6 },
   inputError: { borderColor:"#C24A4A" },
   joinError: { fontSize:13, color:"#C24A4A", textAlign:"center", marginTop:-8, marginBottom:14 },

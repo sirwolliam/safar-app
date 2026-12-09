@@ -464,7 +464,7 @@ export default function CalendarScreen({ navigation, route }) {
 
         <SafarAssistCard
           title="Import with Safar Assist"
-          subtitle="Bring in your dates and itinerary"
+          subtitle="Bring in your dates and itinerary from an email, PDF, or screenshot. Scan, say, or attach it."
           tagline="Speak it, scan it, or upload it"
           onPress={() => navigation.navigate("SafarAssist")}
         />

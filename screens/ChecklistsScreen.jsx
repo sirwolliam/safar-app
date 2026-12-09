@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, Modal, TextInput,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, Modal, TextInput, Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { FileText, Package, HandsPraying, House, CaretRight, CaretLeft, Plus, ListChecks } from "phosphor-react-native";
-import { CHECKLIST_ITEMS, getAllCategoryProgress, getCustomChecklists, createCustomChecklist } from "../checklistStore";
+import { CHECKLIST_ITEMS, getAllCategoryProgress, getCustomChecklists, createCustomChecklist, deleteCustomChecklist } from "../checklistStore";
 import SafarAssistCard from "../SafarAssistCard";
 
 const SERIF = "SourceSerif4-Regular";
@@ -65,6 +65,26 @@ export default function ChecklistsScreen({ navigation, route }) {
     setCreating(false);
   };
 
+  const handleDelete = (list) => {
+    Alert.alert(
+      "Delete checklist?",
+      `"${list.title}" and its progress will be permanently removed. This can't be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await deleteCustomChecklist(list.id);
+            const [result, lists] = await Promise.all([getAllCategoryProgress(), getCustomChecklists()]);
+            setProgress(result);
+            setCustomLists(lists);
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={s.safe}>
       <View style={s.header}>
@@ -110,7 +130,7 @@ export default function ChecklistsScreen({ navigation, route }) {
         <View style={{ marginHorizontal: 16 }}>
           <SafarAssistCard
             title="Import with Safar Assist"
-            subtitle="Bring in your checklist from Notes, Reminders, or Google Docs"
+            subtitle="Already have a list? Bring it in from Notes, Docs, or a photo — just scan, say, or attach it."
             tagline="Speak it, scan it, or upload it"
             onPress={() => navigation.navigate("SafarAssist")}
           />
@@ -141,7 +161,10 @@ export default function ChecklistsScreen({ navigation, route }) {
           );
         })}
         {customLists.length > 0 ? (
-          <Text style={s.sectionHeading}>YOUR LISTS</Text>
+          <>
+            <Text style={s.sectionHeading}>YOUR LISTS</Text>
+            <Text style={s.listsHint}>Long-press a list to delete it</Text>
+          </>
         ) : null}
         {customLists.map((list) => {
           const prog = progress[list.id] ?? { checked: 0, total: list.items.length };
@@ -151,6 +174,8 @@ export default function ChecklistsScreen({ navigation, route }) {
               key={list.id}
               style={s.card}
               onPress={() => navigation.navigate("ChecklistDetail", { categoryId: list.id })}
+              onLongPress={() => handleDelete(list)}
+              delayLongPress={400}
               activeOpacity={0.75}
             >
               <View style={[s.iconBox, { backgroundColor: "#C8A96A" }]}>
@@ -234,6 +259,7 @@ const s = StyleSheet.create({
   customCard:   { flexDirection: "row", alignItems: "center", backgroundColor: "#F3E9D2", borderRadius: 16, borderWidth: 1, borderColor: "#DDD5C0", padding: 16, marginHorizontal: 16, marginBottom: 12, shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
   bottomSpacer: { height: 20 },
   sectionHeading:     { fontSize: 11, fontWeight: "700", letterSpacing: 1.2, color: "#8A7D6A", textTransform: "uppercase", marginHorizontal: 16, marginTop: 8, marginBottom: 10 },
+  listsHint: { fontSize: 12, color: "#8A7D6A", marginHorizontal: 16, marginTop: -4, marginBottom: 12 },
   modalBackdrop:      { flex: 1, backgroundColor: "rgba(26,20,16,0.60)", alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   modalCard:          { width: "100%", backgroundColor: "#FDFAF4", borderRadius: 18, padding: 24 },
   modalTitle:         { fontFamily: SERIF, fontSize: 20, color: "#1A1410", fontWeight: "600", marginBottom: 16 },

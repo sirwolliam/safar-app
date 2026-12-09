@@ -8,6 +8,7 @@ import { CaretLeft, Check, Plus, Trash } from "phosphor-react-native";
 import {
   CHECKLIST_ITEMS, isItemChecked, toggleItemChecked,
   getChecklistById, getCustomChecklists, addCustomItem, deleteCustomItem,
+  addCategoryItem, deleteCategoryItem,
 } from "../checklistStore";
 import HeaderPatternBg from "../HeaderPatternBg";
 
@@ -20,7 +21,6 @@ const CATEGORY_COLORS = {
   "before-leaving": "#4A5C48",
 };
 
-// Custom (user-created) lists use gold; text on gold is dark, as for "spiritual".
 const CUSTOM_COLOR = "#C8A96A";
 
 function colorFor(id) {
@@ -40,7 +40,7 @@ export default function ChecklistDetailScreen({ navigation, route }) {
 
   const [checkedMap, setCheckedMap] = useState({});
   const [highlightedId, setHighlightedId] = useState(route?.params?.itemId ?? null);
-  const [newItem, setNewItem] = useState("");
+  const [newItemMap, setNewItemMap] = useState({});
   const [busy, setBusy] = useState(false);
   const scrollRef = React.useRef(null);
   const itemPositions = React.useRef({});
@@ -89,8 +89,6 @@ export default function ChecklistDetailScreen({ navigation, route }) {
     return () => { clearTimeout(scrollTimer); clearTimeout(clearTimer); };
   }, [route?.params?.itemId, activeCategoryId]);
 
-  // Centre the active pill. Waits for `loading` to clear: the pill strip is not
-  // rendered while loading, so it only exists (with fresh layouts) after each load.
   React.useEffect(() => {
     if (loading) return;
     let frame = null;
@@ -108,7 +106,6 @@ export default function ChecklistDetailScreen({ navigation, route }) {
     return () => { if (frame !== null) cancelAnimationFrame(frame); };
   }, [activeCategoryId, loading]);
 
-  // Loading guard must come before the not-found guard, or "not found" flashes on every load.
   if (loading) {
     return <View style={s.safe} />;
   }
@@ -148,25 +145,31 @@ export default function ChecklistDetailScreen({ navigation, route }) {
   }
 
   // `busy` keeps adds/deletes one at a time — the store's writes aren't serialised.
-  async function handleAddItem() {
-    const trimmed = newItem.trim();
-    if (!trimmed || busy) return;
+  async function handleAddItem(sectionKey, section) {
+    const text = (newItemMap[sectionKey] ?? "").trim();
+    if (!text || busy) return;
     setBusy(true);
-    const created = await addCustomItem(activeCategoryId, trimmed);
+    const created = category.isCustom
+      ? await addCustomItem(activeCategoryId, text)
+      : await addCategoryItem(activeCategoryId, text, section);
     if (created) {
       setCategory((prev) => (prev ? { ...prev, items: [...prev.items, created] } : prev));
-      setNewItem("");
+      setNewItemMap((prev) => ({ ...prev, [sectionKey]: "" }));
     }
     setBusy(false);
   }
 
-  async function handleDeleteItem(itemId) {
+  async function handleDeleteItem(item) {
     if (busy) return;
     setBusy(true);
-    await deleteCustomItem(activeCategoryId, itemId);
-    setCategory((prev) => (prev ? { ...prev, items: prev.items.filter((it) => it.id !== itemId) } : prev));
+    if (category.isCustom) {
+      await deleteCustomItem(activeCategoryId, item.id);
+    } else {
+      await deleteCategoryItem(activeCategoryId, item.id);
+    }
+    setCategory((prev) => (prev ? { ...prev, items: prev.items.filter((it) => it.id !== item.id) } : prev));
     setCheckedMap((prev) => {
-      const { [itemId]: _removed, ...rest } = prev;
+      const { [item.id]: _removed, ...rest } = prev;
       return rest;
     });
     setBusy(false);
@@ -193,6 +196,7 @@ export default function ChecklistDetailScreen({ navigation, route }) {
 
   function renderItem(item) {
     const checked = !!checkedMap[item.id];
+    const removable = category.isCustom || item.added;
     return (
       <TouchableOpacity
         key={item.id}
@@ -207,9 +211,9 @@ export default function ChecklistDetailScreen({ navigation, route }) {
         <Text style={checked ? [s.itemLabel, s.itemLabelChecked] : s.itemLabel}>
           {item.label}
         </Text>
-        {category.isCustom ? (
+        {removable ? (
           <TouchableOpacity
-            onPress={() => handleDeleteItem(item.id)}
+            onPress={() => handleDeleteItem(item)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             <Trash size={16} color="#B0A090" weight="regular" />
@@ -219,20 +223,49 @@ export default function ChecklistDetailScreen({ navigation, route }) {
     );
   }
 
+  function renderAddRow(sectionKey, section) {
+    const val = newItemMap[sectionKey] ?? "";
+    return (
+      <View style={s.addRow}>
+        <TextInput
+          style={s.addInput}
+          placeholder="Add an item"
+          placeholderTextColor="#B0A090"
+          value={val}
+          onChangeText={(t) => setNewItemMap((prev) => ({ ...prev, [sectionKey]: t }))}
+          onSubmitEditing={() => handleAddItem(sectionKey, section)}
+          returnKeyType="done"
+          blurOnSubmit={true}
+          maxLength={120}
+        />
+        <TouchableOpacity
+          style={val.trim().length > 0 ? s.addBtn : [s.addBtn, s.addBtnDisabled]}
+          onPress={() => handleAddItem(sectionKey, section)}
+          disabled={val.trim().length === 0}
+          activeOpacity={0.85}
+        >
+          <Plus size={18} color="#FFFFFF" weight="bold" />
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   function renderGrouped() {
     const sections = [];
     const sectionItems = {};
     for (const item of category.items) {
-      if (!sectionItems[item.section]) {
-        sections.push(item.section);
-        sectionItems[item.section] = [];
+      const key = item.section || "Other";
+      if (!sectionItems[key]) {
+        sections.push(key);
+        sectionItems[key] = [];
       }
-      sectionItems[item.section].push(item);
+      sectionItems[key].push(item);
     }
     return sections.map((section) => (
       <View key={section}>
         <Text style={s.sectionHeading}>{section.toUpperCase()}</Text>
         {sectionItems[section].map((item) => renderItem(item))}
+        {renderAddRow(section, section)}
       </View>
     ));
   }
@@ -277,35 +310,20 @@ export default function ChecklistDetailScreen({ navigation, route }) {
 
         <View style={s.listCard}>
           {category.isCustom ? (
-            category.items.length === 0 ? (
-              <Text style={s.emptyText}>No items yet. Add your first one below.</Text>
-            ) : category.items.map((item) => renderItem(item))
+            <>
+              {category.items.length === 0 ? (
+                <Text style={s.emptyText}>No items yet. Add your first one below.</Text>
+              ) : category.items.map((item) => renderItem(item))}
+              {renderAddRow("__list__", null)}
+            </>
+          ) : hasSections ? (
+            renderGrouped()
           ) : (
-            hasSections ? renderGrouped() : category.items.map((item) => renderItem(item))
+            <>
+              {category.items.map((item) => renderItem(item))}
+              {renderAddRow("__list__", null)}
+            </>
           )}
-          {category.isCustom ? (
-            <View style={s.addRow}>
-              <TextInput
-                style={s.addInput}
-                placeholder="Add an item"
-                placeholderTextColor="#B0A090"
-                value={newItem}
-                onChangeText={setNewItem}
-                onSubmitEditing={handleAddItem}
-                returnKeyType="done"
-                blurOnSubmit={false}
-                maxLength={120}
-              />
-              <TouchableOpacity
-                style={newItem.trim().length > 0 ? s.addBtn : [s.addBtn, s.addBtnDisabled]}
-                onPress={handleAddItem}
-                disabled={newItem.trim().length === 0}
-                activeOpacity={0.85}
-              >
-                <Plus size={18} color="#FFFFFF" weight="bold" />
-              </TouchableOpacity>
-            </View>
-          ) : null}
         </View>
 
         <View style={s.bottomSpacer} />

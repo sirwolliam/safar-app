@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { CalendarBlank, Airplane } from "phosphor-react-native";
+import { CalendarBlank, Airplane, ArrowRight } from "phosphor-react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { sharedCardStyles } from "./sharedCardStyles";
 import JourneyPhasesSheet from "./JourneyPhasesSheet";
@@ -9,7 +9,7 @@ import JourneyPhasesSheet from "./JourneyPhasesSheet";
 const SERIF = "SourceSerif4-Regular";
 const SW = Dimensions.get("window").width;
 const CARD_W = SW - 16;
-const CARD_H = Math.round(CARD_W / 1.25);
+const CARD_H = Math.round(CARD_W / 1.25) + 40;
 const TITLE_MAX_W = Math.round(CARD_W * 0.5);
 const DESC_MAX_W = Math.round(CARD_W * 0.55);
 
@@ -102,6 +102,19 @@ export default function HomeJourneyHero({ navigation, onEditTrip }) {
         <Text style={s.phaseName}>{phase.fullLabel}</Text>
         <Text style={s.phaseDescription}>{phase.description}</Text>
 
+        {phaseIdx < 4 ? (
+          <TouchableOpacity
+            style={s.checklistLink}
+            activeOpacity={0.7}
+            onPress={() => navigation?.getParent?.()?.navigate?.("Plan", { screen: "Checklists", initial: false, params: { returnToTab: "Home" } })}
+            accessibilityRole="button"
+            accessibilityLabel="View your checklist"
+          >
+            <Text style={s.checklistLinkText}>View your checklist</Text>
+            <ArrowRight size={13} color="#4A5C48" weight="bold" />
+          </TouchableOpacity>
+        ) : null}
+
         <View style={s.departureRow}>
           <Airplane size={13} color="#8A7D6A" weight="fill" />
           <Text style={s.departureLine}>  Departure · {formattedDate}</Text>
@@ -177,6 +190,19 @@ const s = StyleSheet.create({
     color: "#5C534A",
     lineHeight: 19,
     maxWidth: DESC_MAX_W,
+  },
+  checklistLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    alignSelf: "flex-start",
+    marginTop: 10,
+    maxWidth: DESC_MAX_W,
+  },
+  checklistLinkText: {
+    fontSize: 13,
+    color: "#4A5C48",
+    fontWeight: "700",
   },
   departureRow: {
     flexDirection: "row",
