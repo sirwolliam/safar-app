@@ -394,7 +394,7 @@ export default function NotesScreen({ navigation, route }) {
       >
         <SafarAssistCard
           title="Import with Safar Assist"
-          subtitle="Bring in your notes from Apple Notes, Google Docs, or anywhere else"
+          subtitle="Bring in your notes from Apple Notes, Google Docs, or a screenshot. Scan, say, or attach it."
           tagline="Speak it, scan it, or upload it"
           onPress={() => navigation.navigate("SafarAssist")}
         />

@@ -474,7 +474,7 @@ export default function MyContactsScreen({ navigation, route }) {
           </View>
           <SafarAssistCard
             title="Import with Safar Assist"
-            subtitle="Bring in your contacts from your phone, Notes, or Google Docs"
+            subtitle="Bring in your contacts from your phone, Notes, or a photo. Scan, say, or attach it."
             tagline="Speak it, scan it, or upload it"
             onPress={() => navigation.navigate("SafarAssist")}
           />
@@ -498,7 +498,7 @@ export default function MyContactsScreen({ navigation, route }) {
           ))}
           <SafarAssistCard
             title="Import with Safar Assist"
-            subtitle="Bring in your contacts from your phone, Notes, or Google Docs"
+            subtitle="Bring in your contacts from your phone, Notes, or a photo. Scan, say, or attach it."
             tagline="Speak it, scan it, or upload it"
             onPress={() => navigation.navigate("SafarAssist")}
           />

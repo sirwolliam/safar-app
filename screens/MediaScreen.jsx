@@ -11,22 +11,20 @@ import {
   Dimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CaretLeft, CaretRight, YoutubeLogo, Microphone,
   Article, BookOpen, BookOpenText, Books, Sparkle,
   BookmarkSimple, MagnifyingGlass, PlayCircle,
   UsersThree, SuitcaseRolling, HandsPraying,
-  Heart, MapPin, Compass,
+  Heart, MapPin, Compass, ShieldCheck, X,
 } from "phosphor-react-native";
 import { getMediaBookmarks, toggleMediaBookmark } from "../bookmarkStore";
 import { showToast } from "../Toast";
+import { MEDIA } from "../media-content";
 
 // ORIGINAL LIGHT: BG="#F5EFE4" CARD="#FDFAF4" BORDER="#E0D8CC" TEXT="#1C1A14" MUTED="#7A7060"
 const BG    = "#000000";
 const CARD  = "#141414";
-const SAGE  = "#C8A96A";
-const SAGE_L= "#C8A96A";
 const GOLD  = "#C8A96A";
 const BORDER= "rgba(200,185,160,0.18)";
 const TEXT  = "#F5EFE4";
@@ -36,164 +34,62 @@ const { width: SW } = Dimensions.get("window");
 
 // ── Type config (exported for BookmarksScreen) ────────────────────────────────
 export const T = {
-  video:   { label:"Video",   color:"#E05550", bg:"rgba(224,85,80,0.18)",   Icon:YoutubeLogo },
-  podcast: { label:"Podcast", color:"#A064C8", bg:"rgba(160,100,200,0.18)", Icon:Microphone  },
-  article: { label:"Article", color:"#5090C8", bg:"rgba(80,144,200,0.18)",  Icon:Article     },
+  video:   { label:"Video",    color:"#E05550", bg:"rgba(224,85,80,0.18)",   Icon:YoutubeLogo },
+  podcast: { label:"Podcast",  color:"#A064C8", bg:"rgba(160,100,200,0.18)", Icon:Microphone  },
+  article: { label:"Article",  color:"#5090C8", bg:"rgba(80,144,200,0.18)",  Icon:Article     },
+  guide:   { label:"Official", color:"#5FA97B", bg:"rgba(95,169,123,0.18)",  Icon:ShieldCheck },
 };
 
-// ── Content (exported for BookmarksScreen) ────────────────────────────────────
-export const MEDIA = [
-  {
-    id:"menk-umrah", type:"video", tags:["umrah","practical"], featured:true,
-    level:"first",
-    title:"Umrah Guide — Mufti Menk",
-    source:"YouTube", duration:"18:45",
-    desc:"Step-by-step Umrah walkthrough from Mufti Ismail Menk — clear, accessible and widely recommended for first-time pilgrims.",
-    url:"https://www.youtube.com/results?search_query=mufti+menk+umrah+guide",
-    image:require("../assets/tawaf2.jpg"),
-    label:"STEP-BY-STEP",
-  },
-  {
-    id:"ministry-hajj", type:"video", tags:["hajj","practical"], featured:false,
-    level:"first",
-    title:"Hajj Step by Step — Official",
-    source:"Saudi Ministry of Hajj", duration:"22:10",
-    desc:"Authenticated guidance from the official Saudi Ministry of Hajj YouTube channel.",
-    url:"https://www.youtube.com/@HajjMinistry",
-    image:require("../assets/kaaba_mixed.png"),
-    label:"OFFICIAL",
-  },
-  {
-    id:"yaqeen-hajj", type:"video", tags:["hajj","spiritual"], featured:false,
-    level:"all",
-    title:"The Spirituality of Hajj",
-    source:"Yaqeen Institute", duration:"35:00",
-    desc:"A video series on the deeper spiritual meaning behind each ritual of Hajj.",
-    url:"https://yaqeeninstitute.org",
-    image:require("../assets/arafah.jpg"),
-    label:"SPIRITUAL",
-  },
-  {
-    id:"qalam-hajj", type:"podcast", tags:["hajj","umrah","spiritual"], featured:false,
-    level:"all",
-    title:"Hajj & Umrah Prep Series",
-    source:"Qalam Institute", duration:"45 min",
-    desc:"Podcast covering both Hajj and Umrah — spiritual preparation, duas and practical tips.",
-    url:"https://www.qalaminstitute.org",
-    image:require("../assets/journey3.png"),
-    label:"PODCAST",
-  },
-  {
-    id:"deenshow-hajj", type:"podcast", tags:["hajj","practical"], featured:false,
-    level:"all",
-    title:"Preparing for Hajj",
-    source:"The Deen Show", duration:"52 min",
-    desc:"Audio guide covering the practical and spiritual preparation for Hajj.",
-    url:"https://thedeenshow.com",
-    image:require("../assets/what_to_expect.jpg"),
-    label:"PODCAST",
-  },
-  {
-    id:"seekers", type:"article", tags:["hajj","umrah","spiritual","practical"], featured:false,
-    level:"all",
-    title:"Hajj & Umrah Guidance",
-    source:"SeekersGuidance.org", duration:"6 min read",
-    desc:"Scholarly guidance on Hajj and Umrah across madhabs.",
-    url:"https://seekersguidance.org",
-    image:require("../assets/medina.png"),
-    label:"ARTICLE",
-  },
-  {
-    id:"islamqa", type:"article", tags:["hajj","umrah","practical"], featured:false,
-    level:"experienced",
-    title:"Hajj & Umrah Q&A",
-    source:"IslamQA.info", duration:"4 min read",
-    desc:"Comprehensive scholarly Q&A on fiqh and worship for pilgrims.",
-    url:"https://islamqa.info/en",
-    image:require("../assets/kaaba_map.png"),
-    label:"ARTICLE",
-  },
-  {
-    id:"sunnah", type:"article", tags:["hajj","umrah","spiritual"], featured:false,
-    level:"experienced",
-    title:"Hadith on Hajj & Umrah",
-    source:"Sunnah.com", duration:"Reference",
-    desc:"Authenticated hadith collections for the Prophet’s guidance on pilgrimage.",
-    url:"https://sunnah.com",
-    image:require("../assets/journey3.png"),
-    label:"REFERENCE",
-  },
-  {
-    id:"islamweb", type:"article", tags:["hajj","umrah","practical"], featured:false,
-    level:"experienced",
-    title:"Fatawa & Research",
-    source:"Islamweb.net", duration:"Reference",
-    desc:"Fatawa, Quran and hadith research for all aspects of Hajj and Umrah.",
-    url:"https://www.islamweb.net/en",
-    image:require("../assets/what_to_expect.jpg"),
-    label:"REFERENCE",
-  },
-];
+// Re-exported for BookmarksScreen.jsx, which imports MEDIA from this file.
+export { MEDIA };
 
 // ── New data constants ─────────────────────────────────────────────────────────
 const LEARNING_PATHS = [
   {
-    id: "first-umrah",
-    label: "First Time Umrah",
-    sub: "Everything you need from intention to completion",
-    Icon: HandsPraying,
-    color: "#4A5C48",
-    level: "first",
-    items: ["menk-umrah", "seekers", "qalam-hajj"],
+    id:"first-umrah", label:"First Time Umrah",
+    sub:"From intention to trimming your hair", Icon:HandsPraying, color:"#4A5C48",
+    items:["umrah-mangera-stepbystep","umrah-menk-ihram","umrah-ministry-pdf","umrah-islamweb-howto"],
   },
   {
-    id: "first-hajj",
-    label: "First Time Hajj",
-    sub: "A complete guide to the five pillars of Hajj",
-    Icon: MapPin,
-    color: "#3A4A5C",
-    level: "first",
-    items: ["ministry-hajj", "yaqeen-hajj", "islamqa"],
+    id:"first-hajj", label:"First Time Hajj",
+    sub:"A complete guide to the days of Hajj", Icon:MapPin, color:"#3A4A5C",
+    items:["hajj-yaqeen-whatishajj","hajj-pillar5-intro","hajj-ministry-pages","hajj-qalam-ep185"],
   },
   {
-    id: "spiritual-prep",
-    label: "Spiritual Preparation",
-    sub: "Prepare your heart before the journey begins",
-    Icon: Heart,
-    color: "#5A3050",
-    level: "all",
-    items: ["yaqeen-hajj", "qalam-hajj", "sunnah"],
+    id:"prepare-heart", label:"Prepare Your Heart",
+    sub:"The inner work before you travel", Icon:Heart, color:"#5A3050",
+    items:["spirit-dhulhijjah-webinar","spirit-dontmissthepoint","spirit-sacredinvitation","spirit-haddad"],
   },
   {
-    id: "pack-prepare",
-    label: "Pack & Prepare",
-    sub: "Everything practical before you fly",
-    Icon: SuitcaseRolling,
-    color: "#5A3A1A",
-    level: "all",
-    items: ["deenshow-hajj", "seekers", "islamweb"],
+    id:"papers-permits", label:"Papers & Permits",
+    sub:"Visas, Nusuk and vaccinations", Icon:Compass, color:"#2A4A3A",
+    items:["plan-usembassy","plan-nusuk","doc-cdc-yellowbook","doc-cdc-traveler"],
   },
   {
-    id: "family-travel",
-    label: "Traveling with Family",
-    sub: "Tips for a smooth journey with loved ones",
-    Icon: UsersThree,
-    color: "#4A3A6A",
-    level: "all",
-    items: ["menk-umrah", "deenshow-hajj", "islamqa"],
+    id:"coming-home", label:"Coming Home",
+    sub:"Holding on to it afterwards", Icon:Sparkle, color:"#2A3A5A",
+    items:["after-pinnacle","after-badr-signs","after-uthaymeen-signs","after-qalam-ep189"],
   },
 ];
 
 const BROWSE_TOPICS = [
-  { key: "umrah",     label: "Umrah Guides",      sub: "Step-by-step guides",         Icon: HandsPraying,    color: "#1A1A1A" },
-  { key: "hajj",      label: "Hajj Guides",        sub: "The full pilgrimage",         Icon: MapPin,          color: "#3A4A5C" },
-  { key: "spiritual", label: "Spiritual Growth",   sub: "Deepen your connection",      Icon: Heart,           color: "#5A3050" },
-  { key: "practical", label: "Planning & Prep",    sub: "Visas, packing, logistics",   Icon: SuitcaseRolling, color: "#5A3A1A" },
-  { key: "family",    label: "Family Travel",      sub: "Tips for traveling together", Icon: UsersThree,      color: "#4A3A6A" },
-  { key: "worship",   label: "Dua & Worship",sub: "Supplications for the trip",  Icon: BookOpen,        color: "#1A1A1A" },
+  { key:"umrah",     label:"Umrah",            sub:"Performing the Umrah",        Icon:HandsPraying,    color:"#1A1A1A" },
+  { key:"hajj",      label:"Hajj",             sub:"The full pilgrimage",         Icon:MapPin,          color:"#3A4A5C" },
+  { key:"planning",  label:"Planning",         sub:"Booking, visas, budget",      Icon:Compass,         color:"#2A4A3A" },
+  { key:"documents", label:"Documents",        sub:"Permits and vaccinations",    Icon:BookOpen,        color:"#4A3A2A" },
+  { key:"packing",   label:"Packing",          sub:"Your packing checklist",      Icon:SuitcaseRolling, color:"#5A3A1A" },
+  { key:"spiritual", label:"Spiritual Prep",   sub:"Preparing the heart",         Icon:Heart,           color:"#5A3050" },
+  { key:"during",    label:"During Your Trip", sub:"On the ground in Makkah",     Icon:UsersThree,      color:"#4A3A6A" },
+  { key:"after",     label:"Reflection",       sub:"Coming home",                 Icon:Sparkle,         color:"#2A3A5A" },
 ];
 
-const HERO_SLIDES_MEDIA = MEDIA.slice(0, 4);
+// Topics with no external library of their own — these route into Safar's own content.
+const INWARD_TOPICS = {
+  packing: { tab:"Plan", screen:"Checklists" },
+  during:  { tab:"Plan", screen:"WhatToExpect" },
+};
+
+const HERO_SLIDES_MEDIA = MEDIA.filter((m) => m.featured === true);
 const HERO_H_MEDIA = 280;
 
 // ── Card components ───────────────────────────────────────────────────────────
@@ -276,14 +172,14 @@ const tc = StyleSheet.create({
   iconBox: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   info:    { flex: 1 },
   label:   { fontSize: 13, color: TEXT, fontWeight: "500", marginBottom: 2 },
-  sub:     { fontSize: 11, color: MUTED, lineHeight: 15 },
+  sub:     { fontSize: 12, color: MUTED, lineHeight: 16 },
 });
 
 function VideoCard({ item, bookmarked, onToggleBookmark }) {
   return (
     <TouchableOpacity
       style={vc.card}
-      onPress={() => Linking.openURL(item.url)}
+      onPress={() => openLink(item.url)}
       activeOpacity={0.88}
     >
       <View style={vc.thumb}>
@@ -297,9 +193,11 @@ function VideoCard({ item, bookmarked, onToggleBookmark }) {
         <View style={vc.playBtn}>
           <PlayCircle size={30} color="#FFFFFF" weight="fill" />
         </View>
-        <View style={vc.duration}>
-          <Text style={vc.durationText}>{item.duration}</Text>
-        </View>
+        {item.duration ? (
+          <View style={vc.duration}>
+            <Text style={vc.durationText}>{item.duration}</Text>
+          </View>
+        ) : null}
         <TouchableOpacity
           style={vc.bookmark}
           onPress={() => onToggleBookmark?.(item.id, item.type, item.url, item.title)}
@@ -341,7 +239,7 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
   return (
     <TouchableOpacity
       style={pc.card}
-      onPress={() => Linking.openURL(item.url)}
+      onPress={() => openLink(item.url)}
       activeOpacity={0.88}
     >
       <View style={pc.artWrap}>
@@ -371,9 +269,9 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
         <Text style={pc.title} numberOfLines={2}>{item.title}</Text>
         <View style={pc.meta}>
           <Microphone size={11} color={MUTED} weight="fill" />
-          <Text style={pc.source}>{item.source}</Text>
-          <Text style={pc.dot}>·</Text>
-          <Text style={pc.dur}>{item.duration}</Text>
+          <Text style={pc.source} numberOfLines={1}>{item.source}</Text>
+          {item.duration ? <Text style={pc.dot}>·</Text> : null}
+          {item.duration ? <Text style={pc.dur}>{item.duration}</Text> : null}
         </View>
       </View>
     </TouchableOpacity>
@@ -398,13 +296,13 @@ function ArticleCard({ item, bookmarked, onToggleBookmark }) {
   return (
     <TouchableOpacity
       style={arc.card}
-      onPress={() => Linking.openURL(item.url)}
+      onPress={() => openLink(item.url)}
       activeOpacity={0.88}
     >
       <View style={arc.imgWrap}>
         <Image source={item.image} style={arc.img} resizeMode="cover" />
-        <View style={arc.categoryPill}>
-          <Text style={arc.categoryText}>{item.label}</Text>
+        <View style={[arc.categoryPill, { backgroundColor: T[item.type].color }]}>
+          <Text style={arc.categoryText}>{T[item.type].label}</Text>
         </View>
       </View>
       <View style={arc.info}>
@@ -412,7 +310,7 @@ function ArticleCard({ item, bookmarked, onToggleBookmark }) {
         <View style={arc.footer}>
           <View style={arc.meta}>
             <Article size={11} color={MUTED} weight="regular" />
-            <Text style={arc.dur}>{item.duration}</Text>
+            <Text style={arc.dur} numberOfLines={1}>{item.source}</Text>
           </View>
           <TouchableOpacity
             onPress={() => onToggleBookmark?.(item.id, item.type, item.url, item.title)}
@@ -443,13 +341,21 @@ const arc = StyleSheet.create({
   dur:          { fontSize: 11, color: MUTED },
 });
 
+function openLink(url) {
+  Linking.openURL(url).catch(() => {
+    showToast("Couldn't open that link");
+  });
+}
+
 // ── Screen ────────────────────────────────────────────────────────────────────
 export default function MediaScreen({ navigation, route }) {
-  const insets = useSafeAreaInsets();
   const heroRef    = useRef(null);
   const [search,        setSearch]        = useState("");
   const [heroSlide,     setHeroSlide]     = useState(0);
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
+  const [topicFilter,   setTopicFilter]   = useState(null);
+  const [typeFilter,    setTypeFilter]    = useState(null);
+  const [pathFilter,    setPathFilter]    = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -459,16 +365,20 @@ export default function MediaScreen({ navigation, route }) {
     return () => { cancelled = true; };
   }, []);
 
+  const filtersOn = topicFilter !== null || typeFilter !== null || pathFilter !== null;
+
   useEffect(() => {
+    if (filtersOn) return;
+    if (HERO_SLIDES_MEDIA.length < 2) return;
     const timer = setInterval(() => {
       setHeroSlide(prev => {
         const next = (prev + 1) % HERO_SLIDES_MEDIA.length;
         heroRef.current?.scrollToIndex({ index: next, animated: true });
         return next;
       });
-    }, 4000);
+    }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [filtersOn]);
 
   const handleToggleBookmark = (id, itemType, itemUrl, itemTitle) => {
     const was = bookmarkedIds.includes(id);
@@ -496,13 +406,55 @@ export default function MediaScreen({ navigation, route }) {
   const podcasts = MEDIA.filter(m => m.type === "podcast");
   const articles = MEDIA.filter(m => m.type === "article");
 
-  const searchResults = search.trim()
-    ? MEDIA.filter(m =>
-        m.title.toLowerCase().includes(search.toLowerCase()) ||
-        m.source.toLowerCase().includes(search.toLowerCase()) ||
-        m.desc.toLowerCase().includes(search.toLowerCase())
-      )
+  const q = search.trim().toLowerCase();
+
+  const activePath = pathFilter
+    ? LEARNING_PATHS.find((p) => p.id === pathFilter) ?? null
     : null;
+
+  let resultList = null;
+  let resultLabel = "";
+
+  if (q) {
+    resultList = MEDIA.filter(m =>
+      m.title.toLowerCase().includes(q) ||
+      m.source.toLowerCase().includes(q) ||
+      m.desc.toLowerCase().includes(q)
+    );
+    resultLabel = `${resultList.length} result${resultList.length !== 1 ? "s" : ""}`;
+  } else if (activePath) {
+    resultList = activePath.items
+      .map((id) => MEDIA.find((m) => m.id === id))
+      .filter(Boolean);
+    resultLabel = activePath.label;
+  } else if (topicFilter) {
+    const topic = BROWSE_TOPICS.find((t) => t.key === topicFilter);
+    resultList = MEDIA.filter((m) => m.topic === topicFilter);
+    resultLabel = topic ? topic.label : "Results";
+  } else if (typeFilter) {
+    resultList = MEDIA.filter((m) => m.type === typeFilter);
+    resultLabel = T[typeFilter] ? `All ${T[typeFilter].label}` : "Results";
+  }
+
+  const clearFilters = () => {
+    setTopicFilter(null);
+    setTypeFilter(null);
+    setPathFilter(null);
+    setSearch("");
+  };
+
+  const openTopic = (key) => {
+    const inward = INWARD_TOPICS[key];
+    if (inward) {
+      navigation?.getParent?.()?.navigate?.(inward.tab, {
+        screen: inward.screen, initial: false, params: { returnToTab: "Learn" },
+      });
+      return;
+    }
+    setPathFilter(null);
+    setTypeFilter(null);
+    setTopicFilter(key);
+  };
 
   return (
     <SafeAreaView style={s.safe}>
@@ -521,7 +473,7 @@ export default function MediaScreen({ navigation, route }) {
                 navigation?.goBack?.();
               }
             }} activeOpacity={0.8} style={s.headerBackBtn}>
-            <CaretLeft size={20} color="#1A1410" weight="bold" />
+            <CaretLeft size={20} color="#F5EFE4" weight="bold" />
           </TouchableOpacity>
           <View style={s.pageTitleRow}>
             <PlayCircle size={28} color="#C8A96A" weight="regular" />
@@ -561,7 +513,7 @@ export default function MediaScreen({ navigation, route }) {
               return (
                 <TouchableOpacity
                   style={{ width: SW, height: HERO_H_MEDIA, overflow: "hidden" }}
-                  onPress={() => Linking.openURL(item.url)}
+                  onPress={() => openLink(item.url)}
                   activeOpacity={0.92}
                 >
                   <Image
@@ -622,29 +574,30 @@ export default function MediaScreen({ navigation, route }) {
 
 
         {/* ── Search results (replaces everything when searching) ── */}
-        {searchResults !== null ? (
+        {resultList !== null ? (
           <View>
             <View style={s.sectionRowHeader}>
-              <Text style={s.sectionTitle}>
-                {searchResults.length} result
-                {searchResults.length !== 1 ? "s" : ""}
-              </Text>
+              <Text style={s.sectionTitle}>{resultLabel}</Text>
+              <TouchableOpacity onPress={clearFilters} activeOpacity={0.7} style={s.clearBtn}>
+                <X size={13} color="#F5EFE4" weight="bold" />
+                <Text style={s.clearBtnTxt}>Clear</Text>
+              </TouchableOpacity>
             </View>
-            {searchResults.length === 0 ? (
+            {resultList.length === 0 ? (
               <View style={s.empty}>
-                <Text style={s.emptyTxt}>No results for "{search}"</Text>
+                <Text style={s.emptyTxt}>Nothing here yet</Text>
               </View>
             ) : (
               <View style={s.searchResultsCard}>
-                {searchResults.map((item, idx) => {
+                {resultList.map((item, idx) => {
                   const conf = T[item.type];
                   return (
                     <TouchableOpacity
                       key={item.id}
-                      style={idx < searchResults.length - 1
+                      style={idx < resultList.length - 1
                         ? [s.resultRow, s.resultRowBorder]
                         : s.resultRow}
-                      onPress={() => Linking.openURL(item.url)}
+                      onPress={() => openLink(item.url)}
                       activeOpacity={0.8}
                     >
                       <View style={s.resultThumb}>
@@ -697,7 +650,7 @@ export default function MediaScreen({ navigation, route }) {
                     <YoutubeLogo size={20} color={T.video.color} weight="fill" />
                     <Text style={[s.sectionTitle, { color: T.video.color }]}>Videos</Text>
                   </View>
-                  <TouchableOpacity activeOpacity={0.7}>
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => { clearFilters(); setTypeFilter("video"); }}>
                     <Text style={s.viewAll}>View all  ›</Text>
                   </TouchableOpacity>
                 </View>
@@ -727,7 +680,7 @@ export default function MediaScreen({ navigation, route }) {
                     <Microphone size={20} color={T.podcast.color} weight="fill" />
                     <Text style={[s.sectionTitle, { color: T.podcast.color }]}>Podcasts</Text>
                   </View>
-                  <TouchableOpacity activeOpacity={0.7}>
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => { clearFilters(); setTypeFilter("podcast"); }}>
                     <Text style={s.viewAll}>View all  ›</Text>
                   </TouchableOpacity>
                 </View>
@@ -757,7 +710,7 @@ export default function MediaScreen({ navigation, route }) {
                     <BookOpenText size={20} color={T.article.color} weight="regular" />
                     <Text style={[s.sectionTitle, { color: T.article.color }]}>Articles</Text>
                   </View>
-                  <TouchableOpacity activeOpacity={0.7}>
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => { clearFilters(); setTypeFilter("article"); }}>
                     <Text style={s.viewAll}>View all  ›</Text>
                   </TouchableOpacity>
                 </View>
@@ -794,10 +747,7 @@ export default function MediaScreen({ navigation, route }) {
                 <LearningPathCard
                   key={path.id}
                   path={path}
-                  onPress={() => {
-                    const first = MEDIA.find(m => m.id === path.items[0]);
-                    if (first) Linking.openURL(first.url);
-                  }}
+                  onPress={() => { clearFilters(); setPathFilter(path.id); }}
                 />
               ))}
               <View style={{ height: 12 }} />
@@ -817,9 +767,9 @@ export default function MediaScreen({ navigation, route }) {
                   const right = BROWSE_TOPICS[i + 1];
                   return (
                     <View key={topic.key + i} style={s.topicRow}>
-                      <TopicCard topic={topic} onPress={() => {}} />
+                      <TopicCard topic={topic} onPress={() => openTopic(topic.key)} />
                       {right ? (
-                        <TopicCard topic={right} onPress={() => {}} />
+                        <TopicCard topic={right} onPress={() => openTopic(right.key)} />
                       ) : (
                         <View style={{ flex: 1 }} />
                       )}
@@ -832,6 +782,17 @@ export default function MediaScreen({ navigation, route }) {
 
           </>
         )}
+
+        <View style={s.footnote}>
+          <Text style={s.footnoteTxt}>
+            <Text style={s.footnoteBold}>Sources</Text>
+            {" — "}
+            All content is produced by the organisations named on each card and opens
+            externally. Safar is not affiliated with them. Practice and wording may differ
+            across the four madhabs (Ḥanafī, Mālikī, Shāfiʿī, Ḥanbalī). Consult a qualified
+            scholar for rulings specific to your school of thought.
+          </Text>
+        </View>
 
         <View style={{ height: 32 }} />
       </ScrollView>
@@ -852,7 +813,7 @@ const s = StyleSheet.create({
   pageDisclosure:  { fontSize: 11, color: MUTED, marginTop: 2, lineHeight: 16 },
 
   // Page header back button
-  headerBackBtn:  { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#EDE4D4", alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  headerBackBtn:  { width: 36, height: 36, borderRadius: 18, backgroundColor: "#1C1C1C", borderWidth: 1, borderColor: "rgba(200,185,160,0.22)", alignItems: "center", justifyContent: "center", marginBottom: 6 },
   pageTagline:    { fontSize: 18, fontWeight: "600", color: TEXT, textAlign: "center", marginTop: 4, marginBottom: 6 },
 
   // Hero carousel
@@ -875,10 +836,15 @@ const s = StyleSheet.create({
   sectionSub:       { fontSize: 13, color: MUTED, marginTop: 3 },
   sectionRowHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginTop: 10, marginBottom: 10 },
   sectionTitleRow:  { flexDirection: "row", alignItems: "center", gap: 8 },
-  viewAll:     { fontSize: 13, color: "rgba(255,255,255,0.55)", fontWeight: "600" },
+  viewAll:     { fontSize: 13, color: "rgba(245,239,228,0.78)", fontWeight: "600" },
+  clearBtn:    { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6 },
+  clearBtnTxt: { fontSize: 12, color: "#F5EFE4", fontWeight: "600" },
+  footnote:    { marginHorizontal: 16, marginTop: 20, backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(200,185,160,0.18)", padding: 14 },
+  footnoteTxt: { fontSize: 12, color: "rgba(245,239,228,0.62)", lineHeight: 18 },
+  footnoteBold:{ fontWeight: "600", color: "rgba(245,239,228,0.85)" },
   typeSection:   { marginTop: 6, paddingTop: 2 },
   darkSection95: { backgroundColor: "rgba(255,255,255,0.10)", marginTop: 8 },
-  darkSection90: { backgroundColor: "rgba(0,0,0,0.90)", marginTop: 8 },
+  darkSection90: { backgroundColor: "rgba(255,255,255,0.05)", marginTop: 8 },
 
   // Topic grid
   topicGrid: { paddingHorizontal: 16, gap: 10 },

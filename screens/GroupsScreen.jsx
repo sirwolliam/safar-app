@@ -515,9 +515,9 @@ const styles = StyleSheet.create({
 
   filterRow: { flexDirection:"row", gap:8, backgroundColor:PAGE_BG, paddingHorizontal:16, paddingTop:16, paddingBottom:4 },
   filterPill: { flex:1, alignItems:"center", paddingVertical:10, borderRadius:20, backgroundColor:CARD_BG, borderWidth:1, borderColor:BORDER },
-  filterPillActive: { backgroundColor:SAGE, borderColor:SAGE },
+  filterPillActive: { backgroundColor:"#C8A96A", borderColor:"#C8A96A" },
   filterTxt: { fontSize:14, fontWeight:"600", color:TEXT_MUTED },
-  filterTxtActive: { color:"#FFFFFF" },
+  filterTxtActive:  { color:"#4A3410" },
 
   scroll: { paddingHorizontal:16, paddingTop:16 },
 

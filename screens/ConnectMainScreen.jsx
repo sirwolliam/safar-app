@@ -135,7 +135,7 @@ export default function ConnectMainScreen({ navigation }) {
         <View style={{ marginHorizontal: 16 }}>
           <SafarAssistCard
             title="Import with Safar Assist"
-            subtitle="Import your group details and travel contacts"
+            subtitle="Bring in your group details and travel contacts. Scan, say, or attach it."
             tagline="Speak it, scan it, or upload it"
             onPress={() => navigation.navigate("SafarAssist")}
           />

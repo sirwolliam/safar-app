@@ -141,7 +141,7 @@ export default function PlanMainScreen({ navigation }) {
         <View style={{ marginHorizontal: 16 }}>
           <SafarAssistCard
             title="Import with Safar Assist"
-            subtitle="Bring in your calendar, checklists, contacts, and documents"
+            subtitle="Bring in your calendar, checklists, contacts, and documents. Scan, say, or attach it."
             tagline="Speak it, scan it, or upload it"
             onPress={() => navigation.navigate("SafarAssist")}
           />
