@@ -32,7 +32,7 @@ const MUTED = "rgba(245,239,228,0.55)";
 const SERIF = "SourceSerif4-Regular";
 const { width: SW } = Dimensions.get("window");
 
-// ── Type config (exported for BookmarksScreen) ────────────────────────────────
+// ── Type config ───────────────────────────────────────────────────────────────
 export const T = {
   video:   { label:"Video",    color:"#E05550", bg:"rgba(224,85,80,0.18)",   Icon:YoutubeLogo },
   podcast: { label:"Podcast",  color:"#A064C8", bg:"rgba(160,100,200,0.18)", Icon:Microphone  },
@@ -40,35 +40,67 @@ export const T = {
   guide:   { label:"Official", color:"#5FA97B", bg:"rgba(95,169,123,0.18)",  Icon:ShieldCheck },
 };
 
-// Re-exported for BookmarksScreen.jsx, which imports MEDIA from this file.
+// Re-exported for convenience; no screen currently imports MEDIA from here.
 export { MEDIA };
 
 // ── New data constants ─────────────────────────────────────────────────────────
 const LEARNING_PATHS = [
   {
-    id:"first-umrah", label:"First Time Umrah",
-    sub:"From intention to trimming your hair", Icon:HandsPraying, color:"#4A5C48",
-    items:["umrah-mangera-stepbystep","umrah-menk-ihram","umrah-ministry-pdf","umrah-islamweb-howto"],
+    id:"umrah-hajj-101", label:"Umrah & Hajj 101",
+    sub:"Dr. Omar Suleiman, eleven parts, start to finish", Icon:HandsPraying, color:"#4A5C48",
+    items:[
+      "umrah-and-hajj-101-1-renew-your-intentions",
+      "umrah-and-hajj-101-2-what-to-bring-preparing-your-wi",
+      "umrah-and-hajj-101-3-a-test-of-your-patience",
+      "umrah-and-hajj-101-4-the-fiqh-vocabulary",
+      "umrah-and-hajj-101-5-how-to-start",
+      "umrah-and-hajj-101-6-the-dos-and-donts",
+      "umrah-and-hajj-101-7-how-to-perform-tawaf",
+      "umrah-and-hajj-101-8-finishing-your-umrah",
+      "umrah-and-hajj-101-9-arafah-a-day-of-dua",
+      "umrah-and-hajj-101-10-eid-day-through-the-days-of-ta",
+      "umrah-and-hajj-101-11-farewell-tawaf",
+    ],
   },
   {
-    id:"first-hajj", label:"First Time Hajj",
-    sub:"A complete guide to the days of Hajj", Icon:MapPin, color:"#3A4A5C",
-    items:["hajj-yaqeen-whatishajj","hajj-pillar5-intro","hajj-ministry-pages","hajj-qalam-ep185"],
+    id:"first-umrah", label:"First Time Umrah",
+    sub:"From intention to trimming your hair", Icon:MapPin, color:"#3A4A5C",
+    items:[
+      "how-to-perform-umrah-step-by-step-guide",
+      "ihram-tutorial-how-to-wear-ihram",
+      "umrah-guide-official-pdf",
+      "how-to-perform-umrah",
+    ],
   },
   {
     id:"prepare-heart", label:"Prepare Your Heart",
     sub:"The inner work before you travel", Icon:Heart, color:"#5A3050",
-    items:["spirit-dhulhijjah-webinar","spirit-dontmissthepoint","spirit-sacredinvitation","spirit-haddad"],
+    items:[
+      "how-to-make-the-most-of-dhul-hijjah-webinar",
+      "dhul-hijjah-dont-miss-the-point-khutbah",
+      "a-sacred-invitation-what-to-do-in-the-first-10-days",
+      "imam-al-haddads-counsels-on-hajj-and-umrah",
+    ],
   },
   {
     id:"papers-permits", label:"Papers & Permits",
     sub:"Visas, Nusuk and vaccinations", Icon:Compass, color:"#2A4A3A",
-    items:["plan-usembassy","plan-nusuk","doc-cdc-yellowbook","doc-cdc-traveler"],
+    items:[
+      "hajj-and-umrah-pilgrimage-travelers",
+      "nusuk-hajj-official-booking-and-permit-platform",
+      "saudi-arabia-hajj-and-umrah-pilgrimages-cdc-yellow-b",
+      "saudi-arabia-traveler-view",
+    ],
   },
   {
     id:"coming-home", label:"Coming Home",
     sub:"Holding on to it afterwards", Icon:Sparkle, color:"#2A3A5A",
-    items:["after-pinnacle","after-badr-signs","after-uthaymeen-signs","after-qalam-ep189"],
+    items:[
+      "the-pinnacle-of-hajj-myhajjstory",
+      "lessons-from-hajj-2025",
+      "signs-of-an-accepted-hajj",
+      "seerah-ep189-the-farewell-hajj-the-sermon-part-1",
+    ],
   },
 ];
 
@@ -77,20 +109,18 @@ const BROWSE_TOPICS = [
   { key:"hajj",      label:"Hajj",             sub:"The full pilgrimage",         Icon:MapPin,          color:"#3A4A5C" },
   { key:"planning",  label:"Planning",         sub:"Booking, visas, budget",      Icon:Compass,         color:"#2A4A3A" },
   { key:"documents", label:"Documents",        sub:"Permits and vaccinations",    Icon:BookOpen,        color:"#4A3A2A" },
-  { key:"packing",   label:"Packing",          sub:"Your packing checklist",      Icon:SuitcaseRolling, color:"#5A3A1A" },
+  { key:"packing",   label:"Packing",          sub:"What to bring",               Icon:SuitcaseRolling, color:"#5A3A1A" },
   { key:"spiritual", label:"Spiritual Prep",   sub:"Preparing the heart",         Icon:Heart,           color:"#5A3050" },
   { key:"during",    label:"During Your Trip", sub:"On the ground in Makkah",     Icon:UsersThree,      color:"#4A3A6A" },
   { key:"after",     label:"Reflection",       sub:"Coming home",                 Icon:Sparkle,         color:"#2A3A5A" },
 ];
 
-// Topics with no external library of their own — these route into Safar's own content.
-const INWARD_TOPICS = {
-  packing: { tab:"Plan", screen:"Checklists" },
-  during:  { tab:"Plan", screen:"WhatToExpect" },
-};
-
 const HERO_SLIDES_MEDIA = MEDIA.filter((m) => m.featured === true);
-const HERO_H_MEDIA = 280;
+// The image is a true 16:9 so YouTube thumbnails are never cropped, and the text
+// sits below it rather than on top, so neither title competes with the other.
+const HERO_IMG_H   = Math.round((SW * 9) / 16);
+const HERO_TEXT_H  = 128;
+const HERO_H_MEDIA = HERO_IMG_H + HERO_TEXT_H;
 
 // ── Card components ───────────────────────────────────────────────────────────
 
@@ -471,13 +501,6 @@ export default function MediaScreen({ navigation, route }) {
   };
 
   const openTopic = (key) => {
-    const inward = INWARD_TOPICS[key];
-    if (inward) {
-      navigation?.getParent?.()?.navigate?.(inward.tab, {
-        screen: inward.screen, initial: false, params: { returnToTab: "Learn" },
-      });
-      return;
-    }
     setPathFilter(null);
     setTypeFilter(null);
     setTopicFilter(key);
@@ -539,22 +562,23 @@ export default function MediaScreen({ navigation, route }) {
               const conf = T[item.type];
               return (
                 <TouchableOpacity
-                  style={{ width: SW, height: HERO_H_MEDIA, overflow: "hidden" }}
+                  style={{ width: SW, height: HERO_H_MEDIA }}
                   onPress={() => openLink(item.url)}
                   activeOpacity={0.92}
                 >
-                  <YtThumb
-                    item={item}
-                    hero={true}
-                    style={{ position: "absolute", width: SW, height: HERO_H_MEDIA }}
-                  />
-                  <LinearGradient
-                    colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.82)"]}
-                    locations={[0, 0.45, 1]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
-                    style={StyleSheet.absoluteFillObject}
-                  />
+                  <View style={s.slideImageWrap}>
+                    <YtThumb
+                      item={item}
+                      hero={true}
+                      style={{ width: SW, height: HERO_IMG_H }}
+                    />
+                    <LinearGradient
+                      colors={["transparent", "rgba(0,0,0,0.55)"]}
+                      start={{ x: 0, y: 0.7 }}
+                      end={{ x: 0, y: 1 }}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  </View>
                   <View style={s.slideContent}>
                     <View style={[s.slideBadge, { backgroundColor: conf.color }]}>
                       <conf.Icon size={14} color="#FFFFFF" weight="fill" />
@@ -563,7 +587,7 @@ export default function MediaScreen({ navigation, route }) {
                     <Text style={s.slideTitle} numberOfLines={2}>
                       {item.title}
                     </Text>
-                    <Text style={s.slideSource}>{item.source}</Text>
+                    <Text style={s.slideSource} numberOfLines={1}>{item.source}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -843,10 +867,11 @@ const s = StyleSheet.create({
   // Hero carousel
   slideBadge:     { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 10 },
   slideBadgeText: { fontSize: 13, color: "#FFFFFF", fontWeight: "500", letterSpacing: 0.5 },
-  slideContent:   { position: "absolute", bottom: 32, left: 16, right: 16 },
-  slideTitle:     { fontSize: 24, color: "#FFFFFF", fontWeight: "600", lineHeight: 30, marginBottom: 6, textShadowColor: "rgba(0,0,0,0.80)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
-  slideSource:    { fontSize: 13, color: "rgba(255,255,255,0.85)", textShadowColor: "rgba(0,0,0,0.70)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  heroDots:       { position: "absolute", bottom: 12, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 },
+  slideImageWrap: { width: SW, height: HERO_IMG_H, backgroundColor: "#0A0A0A" },
+  slideContent:   { paddingHorizontal: 16, paddingTop: 12 },
+  slideTitle:     { fontSize: 20, color: "#FFFFFF", fontWeight: "600", lineHeight: 26, marginBottom: 4 },
+  slideSource:    { fontSize: 13, color: "rgba(245,239,228,0.62)" },
+  heroDots:       { position: "absolute", bottom: HERO_TEXT_H + 10, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 },
   dot:            { width: 5, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.35)" },
   dotActive:      { backgroundColor: "#C8A96A", width: 18 },
 
