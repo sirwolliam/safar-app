@@ -153,7 +153,7 @@ function LearningPathCard({ path, onPress }) {
       activeOpacity={0.85}
     >
       <View style={lp.thumb}>
-        {lead ? <YtThumb item={lead} style={lp.thumbImg} /> : null}
+        {lead ? <YtThumb item={lead} style={lp.thumbImg} iconSize={44} /> : null}
       </View>
       <View style={lp.content}>
         <Text style={lp.label} numberOfLines={1}>{path.label}</Text>
@@ -208,7 +208,7 @@ function VideoCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={vc.thumb}>
-        <YtThumb item={item} style={vc.thumbImg} />
+        <YtThumb item={item} style={vc.thumbImg} iconSize={64} />
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.4 }}
@@ -268,7 +268,7 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={pc.artWrap}>
-        <YtThumb item={item} style={pc.art} />
+        <YtThumb item={item} style={pc.art} iconSize={76} />
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.5 }}
@@ -325,7 +325,7 @@ function ArticleCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={arc.imgWrap}>
-        <YtThumb item={item} style={arc.img} />
+        <YtThumb item={item} style={arc.img} iconSize={58} />
         <View style={[arc.categoryPill, { backgroundColor: T[item.type].color }]}>
           <Text style={arc.categoryText}>{T[item.type].label}</Text>
         </View>
@@ -372,6 +372,44 @@ function openLink(url) {
   });
 }
 
+// Tile palette, keyed by topic. Dark and desaturated so tiles sit quietly on the
+// black background rather than competing with real photography beside them.
+const TILE_COLORS = {
+  umrah:     ["#2A3A34", "#18231F"],
+  hajj:      ["#2A3340", "#181F27"],
+  planning:  ["#2A3A2E", "#18231D"],
+  documents: ["#3A3026", "#231D16"],
+  packing:   ["#3A2E20", "#231B13"],
+  spiritual: ["#352538", "#1F1522"],
+  during:    ["#2E2A40", "#1B1926"],
+  after:     ["#223040", "#151D26"],
+};
+
+// Shown wherever an item has neither YouTube artwork nor a chosen photograph.
+function MediaTile({ item, style, iconSize }) {
+  const conf = T[item.type];
+  const pair = TILE_COLORS[item.topic] ? TILE_COLORS[item.topic] : ["#262626", "#141414"];
+  const size = iconSize ? iconSize : 56;
+  return (
+    <View style={[style, tl.wrap]}>
+      <LinearGradient
+        colors={[pair[0], pair[1]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFillObject}
+      />
+      <View style={tl.mark}>
+        <conf.Icon size={size} color="rgba(200,169,106,0.20)" weight="fill" />
+      </View>
+    </View>
+  );
+}
+
+const tl = StyleSheet.create({
+  wrap: { overflow: "hidden" },
+  mark: { position: "absolute", right: -6, bottom: -8 },
+});
+
 // Hero slides that should keep their bundled photograph even though a YouTube
 // thumbnail exists. Add an item id here to force the photo.
 const HERO_PHOTO_ONLY = [];
@@ -379,22 +417,25 @@ const HERO_PHOTO_ONLY = [];
 // Loads a real YouTube thumbnail when the item has a `yt` id, falling back to the
 // bundled image. The hero tries the large thumbnail first because it is displayed
 // full-bleed; cards go straight to the medium one, which is 320x180 and always exists.
-function YtThumb({ item, style, hero }) {
+function YtThumb({ item, style, hero, iconSize }) {
   const [step, setStep] = useState(0);
   const optedOut = hero === true && HERO_PHOTO_ONLY.indexOf(item.id) !== -1;
   const chain = hero === true ? ["maxresdefault", "mqdefault"] : ["mqdefault"];
-  const usePhoto = !item.yt || optedOut || step >= chain.length;
-  const src = usePhoto
-    ? item.image
-    : { uri: "https://img.youtube.com/vi/" + item.yt + "/" + chain[step] + ".jpg" };
+  const exhausted = !item.yt || optedOut || step >= chain.length;
+
+  if (exhausted) {
+    if (item.image) {
+      return <Image source={item.image} style={style} resizeMode="cover" />;
+    }
+    return <MediaTile item={item} style={style} iconSize={iconSize} />;
+  }
+
   return (
     <Image
-      source={src}
+      source={{ uri: "https://img.youtube.com/vi/" + item.yt + "/" + chain[step] + ".jpg" }}
       style={style}
       resizeMode="cover"
-      onError={() => {
-        if (usePhoto === false) setStep(step + 1);
-      }}
+      onError={() => setStep(step + 1)}
     />
   );
 }
@@ -580,6 +621,7 @@ export default function MediaScreen({ navigation, route }) {
                     <YtThumb
                       item={item}
                       hero={true}
+                      iconSize={190}
                       style={{ width: SW, height: HERO_IMG_H }}
                     />
                     <LinearGradient
@@ -668,7 +710,7 @@ export default function MediaScreen({ navigation, route }) {
                       activeOpacity={0.8}
                     >
                       <View style={s.resultThumb}>
-                        <YtThumb item={item} style={s.resultThumbImg} />
+                        <YtThumb item={item} style={s.resultThumbImg} iconSize={44} />
                         {item.type === "video" ? (
                           <View style={s.resultPlay}>
                             <PlayCircle size={26} color="#FFFFFF" weight="fill" />

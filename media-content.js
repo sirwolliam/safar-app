@@ -3,8 +3,10 @@
  * Single source of truth for the Media library. 49 items.
  * Every URL link-checked 2026-12-09. Saudi Ministry /-/media/ PDF deep links were all
  * found dead — never reintroduce them; link the stable haj.gov.sa pages instead.
- * `yt` holds the YouTube id where there is one, so a real thumbnail can be used later
- * via https://img.youtube.com/vi/<yt>/mqdefault.jpg. Nothing reads it yet.
+ * `yt` holds the YouTube id where there is one; MediaScreen loads the real thumbnail
+ * from https://img.youtube.com/vi/<yt>/ and falls back when it cannot.
+ * `image` is present only where a chosen photograph exists. Items without one render a
+ * generated tile. To promote an item, just add image: require("./assets/<file>").
  */
 
 export const TOPIC_ORDER = [
@@ -20,7 +22,7 @@ export const MEDIA = [
     source: "Dr. Mufti Abdur-Rahman ibn Yusuf Mangera (YouTube)",
     url: "https://www.youtube.com/watch?v=p63hNPOsoyk",
     desc: "A credentialed Hanafi scholar walks the whole Umrah in order, from the miqat to trimming the hair.",
-    image: require("./assets/tawaf2.jpg"), yt: "p63hNPOsoyk", checkedAt: "2026-12-09",
+    yt: "p63hNPOsoyk", checkedAt: "2026-12-09",
   },
   {
     id: "ihram-tutorial-how-to-wear-ihram", topic: "umrah", type: "video",
@@ -28,7 +30,7 @@ export const MEDIA = [
     source: "Mufti Menk (YouTube)",
     url: "https://www.youtube.com/watch?v=xDwEERkD50U",
     desc: "Menk physically demonstrates wearing ihram to his own Umrah group, which is the step first-timers worry about most.",
-    image: require("./assets/kaaba_mixed.png"), yt: "xDwEERkD50U", checkedAt: "2026-12-09",
+    yt: "xDwEERkD50U", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-guide-official-pdf", topic: "umrah", type: "guide",
@@ -36,7 +38,7 @@ export const MEDIA = [
     source: "Saudi Ministry of Hajj and Umrah",
     url: "https://haj.gov.sa/api/pdf/EN-Umrah-Guide.pdf?u=Ly0vbWVkaWEvUHJvamVjdC9IQUpKL1BERi1hbmQtRklMRVMvVW1yYWgtUGFnZS91bXJhaC1oZXJvLWd1aWRlL0VOLVVtcmFoLUd1aWRlLnBkZg==",
     desc: "The Ministry's own Umrah guide. Note this is a wrapped /api/pdf/ link - if it ever breaks, fall back to the Umrah pages below.",
-    image: require("./assets/arafah.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "umrah-official-ministry-pages", topic: "umrah", type: "guide",
@@ -44,7 +46,7 @@ export const MEDIA = [
     source: "Saudi Ministry of Hajj and Umrah",
     url: "https://haj.gov.sa/en/Umrah",
     desc: "Stable official landing page for Umrah guidance, permits and services. Safe to ship because it does not rot like the PDF paths.",
-    image: require("./assets/journey3.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "how-to-perform-umrah", topic: "umrah", type: "article",
@@ -52,7 +54,7 @@ export const MEDIA = [
     source: "Islamweb",
     url: "https://islamweb.net/en/article/136133/how-to-perform-umrah",
     desc: "Sets out the four pillars of Umrah plainly, in the order a pilgrim performs them.",
-    image: require("./assets/what_to_expect.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "can-i-perform-multiple-umrahs", topic: "umrah", type: "article",
@@ -60,7 +62,7 @@ export const MEDIA = [
     source: "SeekersGuidance",
     url: "https://seekersguidance.org/answers/hanafi-fiqh/can-i-perform-multiple-umrahs/",
     desc: "Answers the question nearly everyone asks once they are in Makkah, including entering ihram from Masjid Aisha.",
-    image: require("./assets/medina.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── hajj ──────────────────────────────────────────────────────────────
   {
@@ -69,7 +71,7 @@ export const MEDIA = [
     source: "Yaqeen Institute",
     url: "https://yaqeeninstitute.org/read/blog/what-is-hajj-understanding-the-muslim-pilgrimage",
     desc: "A clear, current overview of Hajj as the fifth pillar and what happens across the days of Dhul Hijjah.",
-    image: require("./assets/kaaba_map.png"), checkedAt: "2026-12-09",
+    image: require("./assets/kaaba_mixed.png"), checkedAt: "2026-12-09",
   },
   {
     id: "hajj-official-ministry-pages", topic: "hajj", type: "guide",
@@ -77,7 +79,7 @@ export const MEDIA = [
     source: "Saudi Ministry of Hajj and Umrah",
     url: "https://haj.gov.sa/en/Hajj",
     desc: "Stable official landing page for Hajj guidance, visas and permits. Replaces the Hajj Awareness Guide and UK Handbook PDFs, both of which are dead.",
-    image: require("./assets/tawaf2.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "pillar-5-what-is-hajj-pilgrimage", topic: "hajj", type: "video",
@@ -85,7 +87,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Sh. Abdullah Oduro",
     url: "https://yaqeeninstitute.org/watch/series/dhul-hijjah-playlist/pillar-5-what-is-hajj-pilgrimage",
     desc: "Short, well-produced explainer on what Hajj means and why Muslims travel for it.",
-    image: require("./assets/kaaba_mixed.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "pillar-5-introduction-to-hajj-pilgrimage", topic: "hajj", type: "video",
@@ -93,7 +95,7 @@ export const MEDIA = [
     source: "Yaqeen Institute",
     url: "https://yaqeeninstitute.org/watch/series/pillar-5-introduction-to-hajj-pilgrimage",
     desc: "Covers Hajj as a life-changing journey, Malcolm X's experience and the etiquette of Hajj.",
-    image: require("./assets/arafah.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "living-abrahams-legacy-of-hajj-relevance-of-rites-an", topic: "hajj", type: "article",
@@ -101,7 +103,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Sh. Ibrahim Hindy and Dr. Nazir Khan",
     url: "https://yaqeeninstitute.org/read/paper/living-abrahams-legacy-relevance-of-rites-and-rituals-in-the-modern-age",
     desc: "A full scholarly paper on why the rites are not empty ritual, for pilgrims who want depth rather than instructions.",
-    image: require("./assets/journey3.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "the-sirah-podcast-ep185-the-farewell-hajj", topic: "hajj", type: "podcast",
@@ -109,7 +111,7 @@ export const MEDIA = [
     source: "Qalam Institute / Shaykh Abdul Nasir Jangda",
     url: "https://www.qalaminstitute.org/2019/01/seerah-life-of-the-prophet-the-farewell-hajj/",
     desc: "Opens a ten-episode arc walking the Prophet's own Hajj step by step - the single best long-form Hajj listen in English.",
-    image: require("./assets/what_to_expect.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── planning ──────────────────────────────────────────────────────────
   {
@@ -118,7 +120,7 @@ export const MEDIA = [
     source: "U.S. Embassy and Consulates in Saudi Arabia",
     url: "https://sa.usembassy.gov/hajj-and-umrah-pilgrimage-travelers/",
     desc: "The US government's own page for American pilgrims, confirming Nusuk Hajj is the only official booking route.",
-    image: require("./assets/medina.png"), checkedAt: "2026-12-09",
+    image: require("./assets/what_to_expect.jpg"), checkedAt: "2026-12-09",
   },
   {
     id: "nusuk-hajj-official-booking-and-permit-platform", topic: "planning", type: "guide",
@@ -126,7 +128,7 @@ export const MEDIA = [
     source: "Saudi Ministry of Hajj and Umrah",
     url: "https://hajj.nusuk.sa/",
     desc: "The only official platform for Hajj packages, permits and visas; named as such by both the Ministry and the US Embassy.",
-    image: require("./assets/kaaba_map.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── documents ─────────────────────────────────────────────────────────
   {
@@ -135,7 +137,7 @@ export const MEDIA = [
     source: "US Centers for Disease Control and Prevention",
     url: "https://www.cdc.gov/yellow-book/hcp/africa-middle-east/saudi-arabia-hajj-and-umrah-pilgrimages.html",
     desc: "The authoritative US source on what vaccinations Saudi Arabia requires at the visa stage.",
-    image: require("./assets/tawaf2.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "saudi-arabia-traveler-view", topic: "documents", type: "guide",
@@ -143,7 +145,7 @@ export const MEDIA = [
     source: "US Centers for Disease Control and Prevention",
     url: "https://wwwnc.cdc.gov/travel/destinations/traveler/none/saudi-arabia",
     desc: "Plain-language version of the same requirements, including the ACWY meningococcal rule and its timing window.",
-    image: require("./assets/kaaba_mixed.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── spiritual ─────────────────────────────────────────────────────────
   {
@@ -152,7 +154,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Omar Suleiman",
     url: "https://yaqeeninstitute.ca/watch/webinar-video/how-to-make-the-most-of-dhul-hijjah-webinar",
     desc: "A practical game plan for the ten days, useful whether or not the listener is travelling this year.",
-    image: require("./assets/arafah.jpg"), checkedAt: "2026-12-09",
+    image: require("./assets/medina.png"), checkedAt: "2026-12-09",
   },
   {
     id: "dhul-hijjah-dont-miss-the-point-khutbah", topic: "spiritual", type: "video",
@@ -160,7 +162,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Omar Suleiman",
     url: "https://yaqeeninstitute.org/watch/series/khutbahs/dhul-hijjah-dont-miss-the-point-khutbah-by-dr-omar-suleiman",
     desc: "On sincerity and why the outward act is not the point - the right corrective before departure.",
-    image: require("./assets/journey3.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "the-hajj-of-the-heart-virtual-khutbah", topic: "spiritual", type: "video",
@@ -168,7 +170,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Omar Suleiman",
     url: "https://yaqeeninstitute.org/watch/reflection-video/the-hajj-of-the-heart-virtual-khutbah",
     desc: "Speaks directly to those who long to go but cannot yet, which is a real part of Safar's audience.",
-    image: require("./assets/what_to_expect.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "a-sacred-invitation-what-to-do-in-the-first-10-days", topic: "spiritual", type: "article",
@@ -176,7 +178,7 @@ export const MEDIA = [
     source: "Yaqeen Institute",
     url: "https://yaqeeninstitute.org/read/blog/a-sacred-invitation-what-to-do-in-the-first-10-days-of-dhul-hijjah",
     desc: "Eleven concrete practices drawn from prophetic guidance, each with its source.",
-    image: require("./assets/medina.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "imam-al-haddads-counsels-on-hajj-and-umrah", topic: "spiritual", type: "article",
@@ -184,7 +186,7 @@ export const MEDIA = [
     source: "SeekersGuidance / Muwasala",
     url: "https://seekersguidance.org/articles/general-artices/haddad_hajj_umrah/",
     desc: "Classical counsel on travelling and worship on the road, from a tradition of spiritual guidance rather than fiqh alone.",
-    image: require("./assets/kaaba_map.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "khutbah-preparing-for-the-10-days-of-dhul-hijjah", topic: "spiritual", type: "podcast",
@@ -192,7 +194,7 @@ export const MEDIA = [
     source: "Qalam Institute Podcast",
     url: "https://podcasts.apple.com/us/podcast/khutbah-preparing-for-the-10-days-of-dhul-hijjah/id424397634?i=1000709067086",
     desc: "A single, self-contained episode rather than a series - easy to finish on one commute.",
-    image: require("./assets/tawaf2.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "spiritual-benefits-of-hajj-rituals-animation", topic: "spiritual", type: "video",
@@ -200,7 +202,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Nazir Khan and Sh. Ibrahim Hindy",
     url: "https://yaqeeninstitute.org/watch/animation/spiritual-benefits-of-hajj-rituals-infographic-video",
     desc: "Very short animated piece linking each rite to what it is meant to cultivate - good for families and children.",
-    image: require("./assets/kaaba_mixed.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── during ────────────────────────────────────────────────────────────
   {
@@ -209,7 +211,7 @@ export const MEDIA = [
     source: "Saudi Ministry of Hajj and Umrah",
     url: "https://haj.gov.sa/en/Awareness-Center/Awareness-Guides",
     desc: "One card covering the Ministry's whole guide library - Mina, Jamarat, Al-Masjid Al-Haram, Makkah and Madinah landmarks, financial and cyber awareness. Replaces the three dead per-site PDFs.",
-    image: require("./assets/arafah.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   // ── after ─────────────────────────────────────────────────────────────
   {
@@ -218,7 +220,7 @@ export const MEDIA = [
     source: "Fatwa-Online / Shaykh 'Abdur-Razzaaq al-Badr",
     url: "https://www.fatwa-online.com/signs-of-an-accepted-hajj/",
     desc: "The two signs - one during the Hajj, one after it - stated plainly and without sentimentality.",
-    image: require("./assets/journey3.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "signs-of-an-accepted-hajj-or-umrah", topic: "after", type: "article",
@@ -226,7 +228,7 @@ export const MEDIA = [
     source: "Fatwa-Online / Shaykh Ibn Uthaymeen",
     url: "https://www.fatwa-online.com/signs-of-an-accepted-hajj-or-umrah/",
     desc: "Companion piece on the inward signs of acceptance, for pilgrims anxious about whether theirs counted.",
-    image: require("./assets/what_to_expect.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "the-pinnacle-of-hajj-myhajjstory", topic: "after", type: "video", featured: true,
@@ -234,7 +236,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Sh. Yasir Fahmy",
     url: "https://yaqeeninstitute.org/watch/series/my-hajj-story/the-pinnacle-of-hajj-myhajjstory",
     desc: "A first-person account of the walk back from Arafah - the emotional register most 'how to' content misses.",
-    image: require("./assets/medina.png"), checkedAt: "2026-12-09",
+    image: require("./assets/arafah.jpg"), checkedAt: "2026-12-09",
   },
   {
     id: "convert-connection-dhul-hijjah-reflections-with-sh-a", topic: "after", type: "article",
@@ -242,7 +244,7 @@ export const MEDIA = [
     source: "Yaqeen Institute",
     url: "https://yaqeeninstitute.org/read/blog/convert-connection-dhul-hijjah-reflections-with-sh-abdullah-oduro",
     desc: "Written for converts observing Dhul Hijjah without Muslim family - a real and underserved slice of the US audience.",
-    image: require("./assets/kaaba_map.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "seerah-ep189-the-farewell-hajj-the-sermon-part-1", topic: "after", type: "podcast",
@@ -250,7 +252,7 @@ export const MEDIA = [
     source: "Qalam Institute / Shaykh Abdul Nasir Jangda",
     url: "https://www.qalaminstitute.org/2019/02/seerah-life-of-the-prophet-the-farewell-hajj-the-sermon-part-1/",
     desc: "The Farewell Sermon unpacked - the natural thing to sit with after returning home.",
-    image: require("./assets/tawaf2.jpg"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "3-signs-of-an-accepted-hajj", topic: "after", type: "article",
@@ -258,7 +260,7 @@ export const MEDIA = [
     source: "AboutIslam",
     url: "https://aboutislam.net/reading-islam/living-islam/3-signs-of-an-accepted-hajj/",
     desc: "Gentler, more pastoral treatment of the same theme. Still awaiting your call - AboutIslam is mainstream but not an institution of the same standing as the others.",
-    image: require("./assets/kaaba_mixed.png"), checkedAt: "2026-12-09",
+    checkedAt: "2026-12-09",
   },
   {
     id: "lessons-from-hajj-2025", topic: "after", type: "video",
@@ -266,7 +268,7 @@ export const MEDIA = [
     source: "Mufti Menk",
     url: "https://www.youtube.com/watch?v=LdVyP-YU1fk",
     desc: "Jumu'ah lecture at Masjid Al Falaah, Harare, drawing out what the Hajj season leaves behind.",
-    image: require("./assets/arafah.jpg"), duration: "21:56", yt: "LdVyP-YU1fk", checkedAt: "2026-12-09",
+    duration: "21:56", yt: "LdVyP-YU1fk", checkedAt: "2026-12-09",
   },
   // ── hajj ──────────────────────────────────────────────────────────────
   {
@@ -275,7 +277,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=KgMiS4lYehQ",
     desc: "Three minutes on why Arafah is the heart of Hajj and the day Allah frees most from the Fire.",
-    image: require("./assets/journey3.png"), duration: "3:25", yt: "KgMiS4lYehQ", checkedAt: "2026-12-09",
+    duration: "3:25", yt: "KgMiS4lYehQ", checkedAt: "2026-12-09",
   },
   // ── during ────────────────────────────────────────────────────────────
   {
@@ -284,7 +286,7 @@ export const MEDIA = [
     source: "OnePath Network",
     url: "https://www.youtube.com/watch?v=OhsVEqFxC4E",
     desc: "Follows a pilgrim from Australia through Ihram, Mina, Arafah, Muzdalifah and the Jamarat - the best look at what the days actually feel like.",
-    image: require("./assets/what_to_expect.jpg"), duration: "36:44", yt: "OhsVEqFxC4E", checkedAt: "2026-12-09",
+    duration: "36:44", yt: "OhsVEqFxC4E", checkedAt: "2026-12-09",
   },
   // ── hajj ──────────────────────────────────────────────────────────────
   {
@@ -293,7 +295,7 @@ export const MEDIA = [
     source: "Mufti Menk",
     url: "https://www.youtube.com/watch?v=_Dlqh6vUmko",
     desc: "Recorded in Harare in 2026 - the most recent of Menk's Hajj talks.",
-    image: require("./assets/medina.png"), duration: "24:52", yt: "_Dlqh6vUmko", checkedAt: "2026-12-09",
+    duration: "24:52", yt: "_Dlqh6vUmko", checkedAt: "2026-12-09",
   },
   // ── spiritual ─────────────────────────────────────────────────────────
   {
@@ -302,7 +304,7 @@ export const MEDIA = [
     source: "Yaqeen Institute / Dr. Omar Suleiman",
     url: "https://yaqeeninstitute.org/watch/series/the-best-duas-for-the-day-of-arafah-a-dua-away",
     desc: "Ep.9 of the A Du'a Away series. Opens by making clear the Day of Arafah is not only for those on Hajj.",
-    image: require("./assets/kaaba_map.png"), duration: "10:22", checkedAt: "2026-12-09",
+    duration: "10:22", checkedAt: "2026-12-09",
   },
   {
     id: "the-best-dua-on-arafah", topic: "spiritual", type: "video",
@@ -310,7 +312,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=VmK-LX-MZIU",
     desc: "A 38-second version of the above - useful as a quick prompt on the day itself.",
-    image: require("./assets/tawaf2.jpg"), duration: "0:38", yt: "VmK-LX-MZIU", checkedAt: "2026-12-09",
+    duration: "0:38", yt: "VmK-LX-MZIU", checkedAt: "2026-12-09",
   },
   {
     id: "the-most-important-day-of-your-life", topic: "spiritual", type: "video",
@@ -318,7 +320,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman & Mufti Menk",
     url: "https://www.youtube.com/watch?v=GuUMcijelm8",
     desc: "Built on Aisha's narration that there is no day on which Allah frees more people from the Fire than Arafah.",
-    image: require("./assets/kaaba_mixed.png"), duration: "17:17", yt: "GuUMcijelm8", checkedAt: "2026-12-09",
+    duration: "17:17", yt: "GuUMcijelm8", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-1-renew-your-intentions", topic: "spiritual", type: "video", featured: true,
@@ -326,7 +328,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=S8U4GyPK4SY",
     desc: "Part 1 of an eleven-part step-by-step series. Starts where it should - with intention.",
-    image: require("./assets/arafah.jpg"), duration: "5:24", yt: "S8U4GyPK4SY", checkedAt: "2026-12-09",
+    duration: "5:24", yt: "S8U4GyPK4SY", checkedAt: "2026-12-09",
   },
   // ── packing ───────────────────────────────────────────────────────────
   {
@@ -335,7 +337,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=q9fKw81oTp8",
     desc: "Part 2. Covers what to pack, what not to, settling debts and preparing a will. The only credible packing guidance from a scholar rather than a travel blog.",
-    image: require("./assets/journey3.png"), duration: "12:47", yt: "q9fKw81oTp8", checkedAt: "2026-12-09",
+    duration: "12:47", yt: "q9fKw81oTp8", checkedAt: "2026-12-09",
   },
   // ── spiritual ─────────────────────────────────────────────────────────
   {
@@ -344,7 +346,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=7kq9tZ0Sdtc",
     desc: "Part 3. Short and worth it - sets expectations about crowds and frustration before you go.",
-    image: require("./assets/what_to_expect.jpg"), duration: "2:51", yt: "7kq9tZ0Sdtc", checkedAt: "2026-12-09",
+    duration: "2:51", yt: "7kq9tZ0Sdtc", checkedAt: "2026-12-09",
   },
   // ── umrah ─────────────────────────────────────────────────────────────
   {
@@ -353,7 +355,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=TcFKEEwE_b8",
     desc: "Part 4. Defines the terms every pilgrim hears but few have had explained.",
-    image: require("./assets/medina.png"), duration: "9:27", yt: "TcFKEEwE_b8", checkedAt: "2026-12-09",
+    duration: "9:27", yt: "TcFKEEwE_b8", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-5-how-to-start", topic: "umrah", type: "video",
@@ -361,7 +363,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=0ZQHvQK4E7Y",
     desc: "Part 5. Entering ihram and the first steps on arrival.",
-    image: require("./assets/kaaba_map.png"), duration: "8:06", yt: "0ZQHvQK4E7Y", checkedAt: "2026-12-09",
+    duration: "8:06", yt: "0ZQHvQK4E7Y", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-6-the-dos-and-donts", topic: "umrah", type: "video",
@@ -369,7 +371,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=Bddm7fTNjGE",
     desc: "Part 6. What breaks ihram and what does not.",
-    image: require("./assets/tawaf2.jpg"), duration: "13:37", yt: "Bddm7fTNjGE", checkedAt: "2026-12-09",
+    duration: "13:37", yt: "Bddm7fTNjGE", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-7-how-to-perform-tawaf", topic: "umrah", type: "video",
@@ -377,7 +379,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=7DezT6AEnmA",
     desc: "Part 7. Tawaf step by step, filmed on location.",
-    image: require("./assets/kaaba_mixed.png"), duration: "12:01", yt: "7DezT6AEnmA", checkedAt: "2026-12-09",
+    duration: "12:01", yt: "7DezT6AEnmA", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-8-finishing-your-umrah", topic: "umrah", type: "video",
@@ -385,7 +387,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=SkGfdaISom4",
     desc: "Part 8. Sa'y, trimming and coming out of ihram.",
-    image: require("./assets/arafah.jpg"), duration: "10:50", yt: "SkGfdaISom4", checkedAt: "2026-12-09",
+    duration: "10:50", yt: "SkGfdaISom4", checkedAt: "2026-12-09",
   },
   // ── hajj ──────────────────────────────────────────────────────────────
   {
@@ -394,7 +396,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=kOGzTd2v78U",
     desc: "Part 9. The day of Arafah and how to spend it.",
-    image: require("./assets/journey3.png"), duration: "10:12", yt: "kOGzTd2v78U", checkedAt: "2026-12-09",
+    duration: "10:12", yt: "kOGzTd2v78U", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-10-eid-day-through-the-days-of-ta", topic: "hajj", type: "video",
@@ -402,7 +404,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=onriPh18GR8",
     desc: "Part 10. The order of acts on Eid day and the days that follow.",
-    image: require("./assets/what_to_expect.jpg"), duration: "11:18", yt: "onriPh18GR8", checkedAt: "2026-12-09",
+    duration: "11:18", yt: "onriPh18GR8", checkedAt: "2026-12-09",
   },
   {
     id: "umrah-and-hajj-101-11-farewell-tawaf", topic: "hajj", type: "video",
@@ -410,7 +412,7 @@ export const MEDIA = [
     source: "Dr. Omar Suleiman",
     url: "https://www.youtube.com/watch?v=_0APbUNmdSM",
     desc: "Part 11, the finale. Leaving Makkah properly.",
-    image: require("./assets/medina.png"), duration: "8:11", yt: "_0APbUNmdSM", checkedAt: "2026-12-09",
+    duration: "8:11", yt: "_0APbUNmdSM", checkedAt: "2026-12-09",
   },
   {
     id: "this-is-why-you-must-go-for-hajj", topic: "hajj", type: "video",
@@ -418,7 +420,7 @@ export const MEDIA = [
     source: "Mufti Menk",
     url: "https://www.youtube.com/watch?v=JgPrbZ8HcAc",
     desc: "Menk on why the obligation is worth rearranging your life for - the motivational entry point for someone still deciding.",
-    image: require("./assets/kaaba_map.png"), duration: "21:06", yt: "JgPrbZ8HcAc", checkedAt: "2026-12-09",
+    duration: "21:06", yt: "JgPrbZ8HcAc", checkedAt: "2026-12-09",
   },
 ];
 
