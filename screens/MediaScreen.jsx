@@ -676,7 +676,12 @@ export default function MediaScreen({ navigation, route }) {
                         <YtThumb item={item} style={s.resultThumbImg} />
                         {item.type === "video" ? (
                           <View style={s.resultPlay}>
-                            <PlayCircle size={18} color="#FFFFFF" weight="fill" />
+                            <PlayCircle size={26} color="#FFFFFF" weight="fill" />
+                          </View>
+                        ) : null}
+                        {item.duration ? (
+                          <View style={s.resultDur}>
+                            <Text style={s.resultDurText}>{item.duration}</Text>
                           </View>
                         ) : null}
                       </View>
@@ -927,7 +932,9 @@ const s = StyleSheet.create({
   searchResultsCard: { marginHorizontal: 16, backgroundColor: CARD, borderRadius: 16, borderWidth: 1, borderColor: BORDER, overflow: "hidden", shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
   resultRow:         { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 12, gap: 12 },
   resultRowBorder:   { borderBottomWidth: 1, borderBottomColor: BORDER },
-  resultThumb:       { width: 72, height: 54, borderRadius: 8, overflow: "hidden", flexShrink: 0, position: "relative" },
+  resultThumb:       { width: 120, height: 68, borderRadius: 10, overflow: "hidden", flexShrink: 0, position: "relative" },
+  resultDur:         { position: "absolute", bottom: 4, right: 4, backgroundColor: "rgba(0,0,0,0.78)", borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  resultDurText:     { fontSize: 10, color: "#FFFFFF", fontWeight: "600" },
   resultThumbImg:    { width: "100%", height: "100%" },
   resultPlay:        { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.25)" },
   resultInfo:        { flex: 1, gap: 3 },
