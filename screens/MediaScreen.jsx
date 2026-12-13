@@ -522,16 +522,17 @@ export default function MediaScreen({ navigation, route }) {
                     resizeMode="cover"
                   />
                   <LinearGradient
-                    colors={["rgba(0,0,0,0.08)", "rgba(0,0,0,0.72)"]}
+                    colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.82)"]}
+                    locations={[0, 0.45, 1]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 0, y: 1 }}
                     style={StyleSheet.absoluteFillObject}
                   />
-                  <View style={[s.slideBadge, { bottom: 97, left: 16, backgroundColor: conf.color }]}>
-                    <conf.Icon size={14} color="#FFFFFF" weight="fill" />
-                    <Text style={s.slideBadgeText}>{conf.label}</Text>
-                  </View>
                   <View style={s.slideContent}>
+                    <View style={[s.slideBadge, { backgroundColor: conf.color }]}>
+                      <conf.Icon size={14} color="#FFFFFF" weight="fill" />
+                      <Text style={s.slideBadgeText}>{conf.label}</Text>
+                    </View>
                     <Text style={s.slideTitle} numberOfLines={2}>
                       {item.title}
                     </Text>
@@ -817,7 +818,7 @@ const s = StyleSheet.create({
   pageTagline:    { fontSize: 18, fontWeight: "600", color: TEXT, textAlign: "center", marginTop: 4, marginBottom: 6 },
 
   // Hero carousel
-  slideBadge:     { position: "absolute", flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(0,0,0,0.50)", borderRadius: 50, paddingHorizontal: 14, paddingVertical: 7 },
+  slideBadge:     { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 10 },
   slideBadgeText: { fontSize: 13, color: "#FFFFFF", fontWeight: "500", letterSpacing: 0.5 },
   slideContent:   { position: "absolute", bottom: 32, left: 16, right: 16 },
   slideTitle:     { fontSize: 24, color: "#FFFFFF", fontWeight: "600", lineHeight: 30, marginBottom: 6 },
