@@ -16,7 +16,7 @@ import {
   Article, BookOpen, BookOpenText, Books, Sparkle,
   BookmarkSimple, MagnifyingGlass, PlayCircle,
   UsersThree, SuitcaseRolling, HandsPraying,
-  Heart, MapPin, Compass, ShieldCheck, X,
+  Heart, MapPin, Compass, ShieldCheck,
 } from "phosphor-react-native";
 import { getMediaBookmarks, toggleMediaBookmark } from "../bookmarkStore";
 import { showToast } from "../Toast";
@@ -407,6 +407,7 @@ function YtThumb({ item, style, hero }) {
 // ── Screen ────────────────────────────────────────────────────────────────────
 export default function MediaScreen({ navigation, route }) {
   const heroRef    = useRef(null);
+  const scrollRef  = useRef(null);
   const [search,        setSearch]        = useState("");
   const [heroSlide,     setHeroSlide]     = useState(0);
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
@@ -422,7 +423,15 @@ export default function MediaScreen({ navigation, route }) {
     return () => { cancelled = true; };
   }, []);
 
-  const filtersOn = topicFilter !== null || typeFilter !== null || pathFilter !== null;
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [topicFilter, typeFilter, pathFilter]);
+
+  const filtersOn =
+    topicFilter !== null ||
+    typeFilter !== null ||
+    pathFilter !== null ||
+    search.trim().length > 0;
 
   useEffect(() => {
     if (filtersOn) return;
@@ -509,6 +518,7 @@ export default function MediaScreen({ navigation, route }) {
   return (
     <SafeAreaView style={s.safe}>
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scrollContent}
       >
@@ -516,6 +526,10 @@ export default function MediaScreen({ navigation, route }) {
         {/* ── Page title ── */}
         <View style={s.pageHeader}>
           <TouchableOpacity onPress={() => {
+              if (resultList !== null) {
+                clearFilters();
+                return;
+              }
               const returnToTab = route?.params?.returnToTab;
               if (returnToTab) {
                 navigation?.getParent?.()?.navigate?.(returnToTab);
@@ -539,7 +553,8 @@ export default function MediaScreen({ navigation, route }) {
           </Text>
         </View>
 
-        {/* ── Hero carousel ── */}
+        {/* ── Hero carousel (hidden while filtering) ── */}
+        {resultList === null ? (
         <View style={{ height: HERO_H_MEDIA }}>
           <FlatList
             ref={heroRef}
@@ -609,6 +624,7 @@ export default function MediaScreen({ navigation, route }) {
             ))}
           </View>
         </View>
+        ) : null}
 
         {/* ── Search bar ── */}
         <View style={s.searchBar}>
@@ -628,12 +644,16 @@ export default function MediaScreen({ navigation, route }) {
         {/* ── Search results (replaces everything when searching) ── */}
         {resultList !== null ? (
           <View>
-            <View style={s.sectionRowHeader}>
-              <Text style={s.sectionTitle}>{resultLabel}</Text>
-              <TouchableOpacity onPress={clearFilters} activeOpacity={0.7} style={s.clearBtn}>
-                <X size={13} color="#F5EFE4" weight="bold" />
-                <Text style={s.clearBtnTxt}>Clear</Text>
+            <View style={s.resultHeader}>
+              <TouchableOpacity
+                onPress={clearFilters}
+                activeOpacity={0.7}
+                style={s.resultBackBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <CaretLeft size={18} color="#F5EFE4" weight="bold" />
               </TouchableOpacity>
+              <Text style={s.resultHeaderTitle} numberOfLines={1}>{resultLabel}</Text>
             </View>
             {resultList.length === 0 ? (
               <View style={s.empty}>
@@ -886,8 +906,9 @@ const s = StyleSheet.create({
   sectionRowHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginTop: 10, marginBottom: 10 },
   sectionTitleRow:  { flexDirection: "row", alignItems: "center", gap: 8 },
   viewAll:     { fontSize: 13, color: "rgba(245,239,228,0.78)", fontWeight: "600" },
-  clearBtn:    { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6 },
-  clearBtnTxt: { fontSize: 12, color: "#F5EFE4", fontWeight: "600" },
+  resultHeader:      { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, marginTop: 10, marginBottom: 12 },
+  resultBackBtn:     { width: 34, height: 34, borderRadius: 17, backgroundColor: "#1C1C1C", borderWidth: 1, borderColor: "rgba(200,185,160,0.22)", alignItems: "center", justifyContent: "center" },
+  resultHeaderTitle: { flex: 1, fontSize: 20, color: TEXT, fontWeight: "600" },
   footnote:    { marginHorizontal: 16, marginTop: 20, backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(200,185,160,0.18)", padding: 14 },
   footnoteTxt: { fontSize: 12, color: "rgba(245,239,228,0.62)", lineHeight: 18 },
   footnoteBold:{ fontWeight: "600", color: "rgba(245,239,228,0.85)" },
