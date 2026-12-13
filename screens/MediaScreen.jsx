@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
-  CaretLeft, CaretRight, YoutubeLogo, Microphone,
+  CaretLeft, YoutubeLogo, Microphone,
   Article, BookOpen, BookOpenText, Books, Sparkle,
   BookmarkSimple, MagnifyingGlass, PlayCircle,
   UsersThree, SuitcaseRolling, HandsPraying,
@@ -47,7 +47,7 @@ export { MEDIA };
 const LEARNING_PATHS = [
   {
     id:"umrah-hajj-101", label:"Umrah & Hajj 101",
-    sub:"Dr. Omar Suleiman, eleven parts, start to finish", Icon:HandsPraying, color:"#4A5C48",
+    sub:"Dr. Omar Suleiman walks the whole journey, start to finish",
     items:[
       "umrah-and-hajj-101-1-renew-your-intentions",
       "umrah-and-hajj-101-2-what-to-bring-preparing-your-wi",
@@ -64,7 +64,7 @@ const LEARNING_PATHS = [
   },
   {
     id:"first-umrah", label:"First Time Umrah",
-    sub:"From intention to trimming your hair", Icon:MapPin, color:"#3A4A5C",
+    sub:"Everything from the miqat to trimming your hair",
     items:[
       "how-to-perform-umrah-step-by-step-guide",
       "ihram-tutorial-how-to-wear-ihram",
@@ -74,7 +74,7 @@ const LEARNING_PATHS = [
   },
   {
     id:"prepare-heart", label:"Prepare Your Heart",
-    sub:"The inner work before you travel", Icon:Heart, color:"#5A3050",
+    sub:"The inner work before you travel",
     items:[
       "how-to-make-the-most-of-dhul-hijjah-webinar",
       "dhul-hijjah-dont-miss-the-point-khutbah",
@@ -84,7 +84,7 @@ const LEARNING_PATHS = [
   },
   {
     id:"papers-permits", label:"Papers & Permits",
-    sub:"Visas, Nusuk and vaccinations", Icon:Compass, color:"#2A4A3A",
+    sub:"Visas, Nusuk bookings and vaccinations",
     items:[
       "hajj-and-umrah-pilgrimage-travelers",
       "nusuk-hajj-official-booking-and-permit-platform",
@@ -94,7 +94,7 @@ const LEARNING_PATHS = [
   },
   {
     id:"coming-home", label:"Coming Home",
-    sub:"Holding on to it afterwards", Icon:Sparkle, color:"#2A3A5A",
+    sub:"Holding on to it after you return",
     items:[
       "the-pinnacle-of-hajj-myhajjstory",
       "lessons-from-hajj-2025",
@@ -124,59 +124,54 @@ const HERO_H_MEDIA = HERO_IMG_H + HERO_TEXT_H;
 
 // ── Card components ───────────────────────────────────────────────────────────
 
+// "11 parts · 1h 44m" when every item has a verified runtime, otherwise just the count.
+function pathMeta(items) {
+  const n = items.length;
+  const label = n === 1 ? "1 part" : n + " parts";
+  const secs = items.map((m) => {
+    if (!m.duration) return null;
+    const parts = m.duration.split(":").map((x) => parseInt(x, 10));
+    if (parts.some((p) => isNaN(p))) return null;
+    return parts.reduce((acc, p) => acc * 60 + p, 0);
+  });
+  if (secs.some((x) => x === null)) return label;
+  const mins = Math.round(secs.reduce((a, b) => a + b, 0) / 60);
+  const time = mins >= 60 ? Math.floor(mins / 60) + "h " + (mins % 60) + "m" : mins + "m";
+  return label + " · " + time;
+}
+
 function LearningPathCard({ path, onPress }) {
   const items = path.items
     .map(id => MEDIA.find(m => m.id === id))
     .filter(Boolean);
-  const types = [...new Set(items.map(i => i.type))];
+  const lead = items.length > 0 ? items[0] : null;
 
   return (
     <TouchableOpacity
       style={lp.card}
       onPress={onPress}
-      activeOpacity={0.88}
+      activeOpacity={0.85}
     >
-      <LinearGradient
-        colors={[path.color, path.color + "BB"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={lp.gradient}
-      >
-        <View style={lp.iconWrap}>
-          <path.Icon size={26} color="#C8A96A" weight="regular" />
-        </View>
-        <View style={lp.content}>
-          <Text style={lp.label}>{path.label}</Text>
-          <Text style={lp.sub} numberOfLines={2}>{path.sub}</Text>
-          <View style={lp.meta}>
-            <Text style={lp.count}>{items.length} items</Text>
-            <View style={lp.typePills}>
-              {types.map(t => (
-                <View key={t} style={lp.typePill}>
-                  <Text style={lp.typePillText}>{T[t].label}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        </View>
-        <CaretRight size={18} color="rgba(255,255,255,0.7)" weight="bold" />
-      </LinearGradient>
+      <View style={lp.thumb}>
+        {lead ? <YtThumb item={lead} style={lp.thumbImg} /> : null}
+      </View>
+      <View style={lp.content}>
+        <Text style={lp.label} numberOfLines={1}>{path.label}</Text>
+        <Text style={lp.sub} numberOfLines={2}>{path.sub}</Text>
+        <Text style={lp.meta}>{pathMeta(items)}</Text>
+      </View>
     </TouchableOpacity>
   );
 }
 
 const lp = StyleSheet.create({
-  card:         { marginHorizontal: 16, marginBottom: 10, borderRadius: 16, overflow: "hidden", shadowColor: "#1A1410", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 5 },
-  gradient:     { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
-  iconWrap:     { width: 48, height: 48, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  content:      { flex: 1, gap: 3 },
-  label:        { fontSize: 17, color: "#FFFFFF", fontWeight: "600" },
-  sub:          { fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 17 },
-  meta:         { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
-  count:        { fontSize: 11, color: "rgba(255,255,255,0.60)" },
-  typePills:    { flexDirection: "row", gap: 4 },
-  typePill:     { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 50, paddingHorizontal: 7, paddingVertical: 2 },
-  typePillText: { fontSize: 10, color: "rgba(255,255,255,0.85)", fontWeight: "600" },
+  card:     { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginBottom: 10, padding: 12, gap: 12, backgroundColor: "#141414", borderRadius: 14, borderWidth: 1, borderColor: "rgba(200,185,160,0.18)", shadowColor: "#1A1410", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 3 },
+  thumb:    { width: 124, height: 70, borderRadius: 10, overflow: "hidden", flexShrink: 0, backgroundColor: "#0A0A0A" },
+  thumbImg: { width: "100%", height: "100%" },
+  content:  { flex: 1, gap: 4 },
+  label:    { fontSize: 16, color: "#F5EFE4", fontWeight: "600" },
+  sub:      { fontSize: 12, color: "rgba(245,239,228,0.55)", lineHeight: 16 },
+  meta:     { fontSize: 11, color: "#C8A96A", fontWeight: "600", marginTop: 2 },
 });
 
 function TopicCard({ topic, onPress }) {
