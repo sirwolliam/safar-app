@@ -183,7 +183,7 @@ function VideoCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={vc.thumb}>
-        <Image source={item.image} style={vc.thumbImg} resizeMode="cover" />
+        <YtThumb item={item} style={vc.thumbImg} />
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.4 }}
@@ -243,7 +243,7 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={pc.artWrap}>
-        <Image source={item.image} style={pc.art} resizeMode="cover" />
+        <YtThumb item={item} style={pc.art} />
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.5 }}
@@ -300,7 +300,7 @@ function ArticleCard({ item, bookmarked, onToggleBookmark }) {
       activeOpacity={0.88}
     >
       <View style={arc.imgWrap}>
-        <Image source={item.image} style={arc.img} resizeMode="cover" />
+        <YtThumb item={item} style={arc.img} />
         <View style={[arc.categoryPill, { backgroundColor: T[item.type].color }]}>
           <Text style={arc.categoryText}>{T[item.type].label}</Text>
         </View>
@@ -345,6 +345,33 @@ function openLink(url) {
   Linking.openURL(url).catch(() => {
     showToast("Couldn't open that link");
   });
+}
+
+// Hero slides that should keep their bundled photograph even though a YouTube
+// thumbnail exists. Add an item id here to force the photo.
+const HERO_PHOTO_ONLY = [];
+
+// Loads a real YouTube thumbnail when the item has a `yt` id, falling back to the
+// bundled image. The hero tries the large thumbnail first because it is displayed
+// full-bleed; cards go straight to the medium one, which is 320x180 and always exists.
+function YtThumb({ item, style, hero }) {
+  const [step, setStep] = useState(0);
+  const optedOut = hero === true && HERO_PHOTO_ONLY.indexOf(item.id) !== -1;
+  const chain = hero === true ? ["maxresdefault", "mqdefault"] : ["mqdefault"];
+  const usePhoto = !item.yt || optedOut || step >= chain.length;
+  const src = usePhoto
+    ? item.image
+    : { uri: "https://img.youtube.com/vi/" + item.yt + "/" + chain[step] + ".jpg" };
+  return (
+    <Image
+      source={src}
+      style={style}
+      resizeMode="cover"
+      onError={() => {
+        if (usePhoto === false) setStep(step + 1);
+      }}
+    />
+  );
 }
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -516,10 +543,10 @@ export default function MediaScreen({ navigation, route }) {
                   onPress={() => openLink(item.url)}
                   activeOpacity={0.92}
                 >
-                  <Image
-                    source={item.image}
+                  <YtThumb
+                    item={item}
+                    hero={true}
                     style={{ position: "absolute", width: SW, height: HERO_H_MEDIA }}
-                    resizeMode="cover"
                   />
                   <LinearGradient
                     colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.82)"]}
@@ -602,11 +629,7 @@ export default function MediaScreen({ navigation, route }) {
                       activeOpacity={0.8}
                     >
                       <View style={s.resultThumb}>
-                        <Image
-                          source={item.image}
-                          style={s.resultThumbImg}
-                          resizeMode="cover"
-                        />
+                        <YtThumb item={item} style={s.resultThumbImg} />
                         {item.type === "video" ? (
                           <View style={s.resultPlay}>
                             <PlayCircle size={18} color="#FFFFFF" weight="fill" />
