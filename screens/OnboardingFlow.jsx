@@ -36,7 +36,6 @@
  *   safar_departure_date_v1    ISO date string (Hajj/Umrah only)
  *   safar_import_done_v1       "true" if import completed
  *   safar_journey_contacts_v1  JSON string — from AI import
- *   safar_journey_board_v1     JSON string — from AI import
  *   safar_calendar_v1          array of CalendarScreen entries — appended by AI import
  *
  * CRITICAL RULES:
@@ -118,9 +117,7 @@ const K = {
   departure:   "safar_departure_date_v1",
   importDone:  "safar_import_done_v1",
   contacts:    "safar_journey_contacts_v1",
-  board:       "safar_journey_board_v1",
   cal:         "safar_calendar_v1",
-  checklist:   "safar_umrah_checklist_v1",
 };
 
 // ── Progress dots ─────────────────────────────────────────────────────────────
@@ -598,18 +595,6 @@ async function saveExtractedData(extracted) {
     const merged = [...existingCal, ...calAdds].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     saves.push(AsyncStorage.setItem(K.cal, JSON.stringify(merged)));
   }
-  if (extracted.checklist_items && extracted.checklist_items.length > 0) {
-    const items = extracted.checklist_items.map((t, i) => ({
-      id: "ai_" + i, text: t, done: false,
-    }));
-    saves.push(AsyncStorage.setItem(K.checklist, JSON.stringify(items)));
-  }
-  saves.push(AsyncStorage.setItem(K.board, JSON.stringify({
-    hotel:      extracted.hotel_name    || null,
-    departure:  extracted.departure_date || null,
-    airline:    extracted.airline       || null,
-    importedAt: new Date().toISOString(),
-  })));
   saves.push(AsyncStorage.setItem(K.importDone, "true"));
   await Promise.all(saves);
 }

@@ -394,7 +394,7 @@ Git commands go in terminal, not in Claude Code.
 - Full build pending
 
 **Group-leader tier — decisions held open:**
-(Added 23 Dec 2026. Nothing is built. See `claude/safar-note-favorites-card-layout.md`'s sibling contingency doc.)
+(Added 23 Dec 2026. Nothing is built.)
 - **Entitlement:** when in-app purchase is built, route every access check through a single `hasFullAccess()` rather than reading the StoreKit receipt inline. Bulk seats and redemption codes would be a second source of entitlement, which is a branch inside one function and a hunt through every screen without it.
 - **Firestore rules:** the rules still need hardening before launch. While writing them, confirm the shape could later express "an org admin may read every group under their org" without being torn up. Think about it once; write only what v1 needs.
 - `createGroup` writes `orgId: null` on every new group, reserved and unread. Groups created before this lack the field and need a backfill before any `orgId == null` query.
@@ -444,6 +444,8 @@ These decisions were made after discussion and should not be reversed without go
 
 ## 11. Known issues (verified 2026-10-26)
 
+- **Onboarding import replaces saved contacts (found 2026-12-25).** `saveExtractedData` in `OnboardingFlow.jsx` writes a single object to `safar_journey_contacts_v1`, which MyContacts and SafarAssist use as an array. Existing contacts are lost, and both screens fail on the object. Not fixed yet.
+- **Onboarding import does not save checklist items (2026-12-25).** The write went to a key nothing read and was removed; the review card and intro copy still mention checklist items. A real version must decide the list name, whether items join a built-in list, and what a second import does.
 - **Learn → Duas Explore tile passes no `mode`.** `navigation.navigate("PilgrimageDuas")` (LearnMainScreen); PilgrimageDuas falls back to `route?.params?.mode ?? "umrah"`, so it always opens **Umrah**. (Home's Explore tiles no longer include Duas.)
 - **`safar.app` placeholder.** "Share Safar" text on all four hubs says "https://safar.app (link coming soon)"; SupportScreen links `mailto:support@safar.app` and `https://safar.app` and mentions support@safar.app in an FAQ answer. `firebase.js` uses `guest@safar.app` as a local placeholder identity.
 - **PrintOffline unreachable.** Registered on the root stack; no live file navigates to it.

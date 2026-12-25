@@ -148,7 +148,7 @@ function GroupCard({ group, meta, name, memberCount, latest, onPress }) {
           <Text style={styles.cardPreviewEmpty}>No milestones yet</Text>
         )}
         <View style={styles.cardBottomRow}>
-          <MemberStack uids={group.memberUids ?? group.members ?? []} />
+          <MemberStack uids={group.memberUids ?? []} />
           {latest ? <Text style={styles.cardTime}>{latest.time}</Text> : null}
         </View>
       </View>
@@ -206,7 +206,7 @@ export default function GroupsScreen({ navigation, route }) {
   );
   const displayGroups = (filter === "mine" && showWelcome) ? [WELCOME_GROUP, ...groups] : groups;
 
-  const memberCountFor = (g) => (g.memberUids ?? g.members ?? []).length;
+  const memberCountFor = (g) => (g.memberUids ?? []).length;
   // Real groups don't have a fetched "latest milestone" on the list screen
   // yet — that would mean subscribing per group here, which is wasteful.
   // Shows once a group has actually been opened and posted to, or once

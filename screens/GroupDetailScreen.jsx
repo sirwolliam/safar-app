@@ -244,7 +244,7 @@ export default function GroupDetailScreen({ route, navigation }) {
   const milestones = isEx ? exMilestones : realMilestones;
   const members = isEx
     ? (group.memberUids ?? []).filter(u => !removedUids.includes(u)).map(u => EX_MEMBERS[u]).filter(Boolean)
-    : (group.members ?? []).map(uid => ({ uid, displayName: uid === myUid ? currentUser.displayName : "Member" }));
+    : (group.memberUids ?? []).map(uid => ({ uid, displayName: uid === myUid ? currentUser.displayName : "Member" }));
 
   const doAmeen = async (id) => {
     if (isEx) {
