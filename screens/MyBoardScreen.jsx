@@ -1,11 +1,11 @@
 /**
  * MyBoardScreen.jsx — Safar
  * Unified personal board: notes, checklists, duas, links, and saved content.
- * Six-category filter system, favorites strip, tap-to-open routing.
+ * Single-column cards or compact rows, type and Favorites pills, tap-to-open routing.
  */
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
-  View, Text, ScrollView, TouchableOpacity,
+  View, Text, Image, ScrollView, TouchableOpacity,
   StyleSheet, Modal, TextInput, KeyboardAvoidingView,
   Platform, Animated, Linking, Alert,
   Dimensions, useWindowDimensions, StatusBar, Switch,
@@ -17,6 +17,7 @@ import {
   NotePencil, ListChecks, HandsPraying, LinkSimple,
   VideoCamera, Headphones,
   Sparkle, Trash, PencilSimple, Check, AddressBook,
+  SquaresFour, Rows,
 } from "phosphor-react-native";
 import HeaderPatternBg from "../HeaderPatternBg";
 import {
@@ -24,6 +25,7 @@ import {
   deleteBoardCard, invalidateBoardCache,
 } from "../bookmarkStore";
 import { getDuaById } from "../dua-content";
+import { getMediaById } from "../media-content";
 
 const SERIF = "SourceSerif4-Regular";
 const { width: SW } = Dimensions.get("window");
@@ -38,6 +40,7 @@ const CATEGORIES = [
   { key: "podcast",   label: "Podcasts",   color: "#6B5080", Icon: Headphones },
   { key: "link",      label: "Links",      color: "#445870", Icon: LinkSimple },
 ];
+const STARRED_KEY = "starred";
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
 const ADD_TYPES = [
@@ -60,16 +63,38 @@ function getCardCategory(card) {
   if (card.type === "checklist") return "checklist";
   return "link";
 }
+function isStarred(card) { return card.starred === true || card.pinned === true; }
 function getCatConfig(card) { return CAT_MAP[getCardCategory(card)] || CAT_MAP.note; }
+
+// ── Saved media thumbnail — null when there is no image, never a placeholder ──
+function MediaThumb({ sourceId }) {
+  const [failed, setFailed] = useState(false);
+  const item = sourceId ? getMediaById(sourceId) : null;
+  if (!item || failed === true) return null;
+  if (item.image) {
+    return <Image source={item.image} style={cf.thumb} resizeMode="cover" />;
+  }
+  if (item.yt) {
+    return (
+      <Image
+        source={{ uri: "https://img.youtube.com/vi/" + item.yt + "/mqdefault.jpg" }}
+        style={cf.thumb}
+        resizeMode="cover"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return null;
+}
 
 // ── Card face ────────────────────────────────────────────────────────────────
 function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
   const cat = getCatConfig(card);
-  const starred = card.starred || card.pinned;
+  const starred = isStarred(card);
   const header = (
     <View style={cf.header}>
       <View style={cf.typeRow}>
-        <View style={[cf.dot, { backgroundColor: cat.color }]} />
+        {cat.Icon ? <cat.Icon size={16} color={cat.color} weight="regular" style={cf.typeIcon} /> : null}
         <Text style={[cf.typeTxt, { color: cat.color }]}>{cat.label.toUpperCase()}</Text>
       </View>
       <TouchableOpacity onPress={() => onStar(card.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -119,7 +144,8 @@ function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
     {card.sourcePhone ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourcePhone}</Text> : null}</>
   );
   if (card.type === "bookmark") return wrap(
-    <>{card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
+    <>{card.sourceType === "media" ? <MediaThumb sourceId={card.sourceId} /> : null}
+    {card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
     {card.sourceArabic ? <Text style={cf.arabic} numberOfLines={3}>{card.sourceArabic}</Text> : null}
     {card.sourceTranslation ? <Text style={cf.translation} numberOfLines={3}>{card.sourceTranslation}</Text> : null}
     {card.sourceType === "media" ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourceUrl ? card.sourceUrl.replace("https://", "") : "Saved media"}</Text> : null}</>
@@ -127,70 +153,79 @@ function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
   return null;
 }
 const cf = StyleSheet.create({
-  card:         { backgroundColor: "#FDFAF4", borderRadius: 16, borderWidth: 1, borderColor: "#EDE4D4", padding: 14, minHeight: 90, shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
-  header:       { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  card:         { backgroundColor: "#FDFAF4", borderRadius: 18, borderWidth: 1, borderColor: "#EDE4D4", padding: 18, shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  header:       { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   typeRow:      { flexDirection: "row", alignItems: "center", gap: 6 },
   dot:          { width: 8, height: 8, borderRadius: 4 },
   typeTxt:      { fontSize: 11, fontWeight: "700", letterSpacing: 0.8 },
-  cardTitle:    { fontFamily: SERIF, fontSize: 15, color: "#1A1410", marginBottom: 4, lineHeight: 20 },
-  cardBody:     { fontSize: 13, color: "#5C534A", lineHeight: 19 },
+  cardTitle:    { fontFamily: SERIF, fontSize: 20, color: "#1A1410", marginBottom: 6, lineHeight: 27 },
+  cardBody:     { fontSize: 15, color: "#5C534A", lineHeight: 23 },
   checkRow:     { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
-  checkBox:     { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "#C8BFB2", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  checkBox:     { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "#C8BFB2", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   checkBoxDone: { backgroundColor: "#4A5C48", borderColor: "#4A5C48" },
-  checkTxt:     { flex: 1, fontSize: 13, color: "#1A1410", lineHeight: 18 },
+  checkTxt:     { flex: 1, fontSize: 15, color: "#1A1410", lineHeight: 21 },
   checkTxtDone: { color: "#8A7D6A", textDecorationLine: "line-through" },
-  moreItems:    { fontSize: 13, color: "#8A7D6A", marginTop: 2 },
+  moreItems:    { fontSize: 14, color: "#8A7D6A", marginTop: 2 },
   progRow:      { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
   progTrack:    { flex: 1, height: 3, backgroundColor: "#EDE4D4", borderRadius: 2, overflow: "hidden" },
   progFill:     { height: "100%", backgroundColor: "#4A5C48", borderRadius: 2 },
-  progTxt:      { fontSize: 13, color: "#8A7D6A" },
-  arabic:       { fontSize: 18, color: "#1A1410", textAlign: "right", lineHeight: 30, marginBottom: 4 },
-  translation:  { fontSize: 13, color: "#5C534A", lineHeight: 18, fontStyle: "italic" },
-  linkUrl:      { fontSize: 13, color: "#445870", marginTop: 3 },
+  progTxt:      { fontSize: 14, color: "#8A7D6A" },
+  arabic:       { fontSize: 26, color: "#1A1410", textAlign: "right", lineHeight: 44, marginBottom: 4 },
+  translation:  { fontSize: 15, color: "#5C534A", lineHeight: 22, fontStyle: "italic" },
+  linkUrl:      { fontSize: 14, color: "#445870", marginTop: 3 },
+  typeIcon:     { marginRight: 2 },
+  thumb:        { width: "100%", height: 184, borderRadius: 12, marginBottom: 12, backgroundColor: "#EDE4D4" },
 });
 
-// ── Favorites horizontal strip ───────────────────────────────────────────────
-function FavoritesStrip({ cards, onStar, onTap, onClearFavorites }) {
-  const starred = cards.filter(c => c.starred || c.pinned);
-  if (starred.length === 0) return null;
+// ── Compact row (list view) ──────────────────────────────────────────────────
+function CardRow({ card, onStar, onTap, onDelete }) {
+  const cat = getCatConfig(card);
+  const starred = isStarred(card);
+  const title = card.title || card.sourceTitle || card.text || card.url || cat.label;
+  const sub = card.sourceTranslation || card.text || card.sourceRole || card.url || card.sourceUrl || "";
   return (
-    <View style={fa.wrap}>
-      <View style={fa.header}><Star size={16} color="#C8A96A" weight="fill" /><Text style={fa.title}>Favorites</Text><View style={{ flex: 1 }} /><TouchableOpacity onPress={onClearFavorites} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Text style={fa.clearTxt}>Clear</Text></TouchableOpacity></View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={fa.scroll}>
-        {starred.map(card => {
-          const cat = getCatConfig(card);
-          return (
-            <TouchableOpacity key={card.id} style={fa.card} onPress={() => onTap(card)} activeOpacity={0.85}>
-              <View style={fa.cardTop}><View style={[fa.dot, { backgroundColor: cat.color }]} /><Text style={[fa.cardType, { color: cat.color }]}>{cat.label}</Text></View>
-              <Text style={fa.cardTitle} numberOfLines={2}>{card.title || card.sourceTitle || card.text || card.url || "Dua"}</Text>
-              <TouchableOpacity style={fa.unstar} onPress={() => onStar(card.id)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-                <Star size={12} color="#C8A96A" weight="fill" />
-              </TouchableOpacity>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-    </View>
+    <TouchableOpacity
+      style={cr.row}
+      onPress={() => onTap(card)}
+      activeOpacity={0.85}
+      onLongPress={() => { Alert.alert("Remove from board?", "This will remove the item from your board.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => onDelete(card.id) }]); }}
+    >
+      <View style={[cr.iconWrap, { backgroundColor: cat.color + "1A" }]}>
+        {cat.Icon ? <cat.Icon size={18} color={cat.color} weight="regular" /> : null}
+      </View>
+      <View style={cr.textWrap}>
+        <Text style={cr.title} numberOfLines={1}>{title}</Text>
+        {sub ? <Text style={cr.sub} numberOfLines={1}>{sub}</Text> : null}
+      </View>
+      <TouchableOpacity onPress={() => onStar(card.id)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <Star size={16} color={starred ? "#C8A96A" : "#C8BFB2"} weight={starred ? "fill" : "regular"} />
+      </TouchableOpacity>
+    </TouchableOpacity>
   );
 }
-const fa = StyleSheet.create({
-  wrap:     { marginBottom: 16 },
-  header:   { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 20, marginBottom: 10 },
-  title:    { fontFamily: SERIF, fontSize: 16, color: "#1A1410", fontWeight: "600" },
-  scroll:   { paddingHorizontal: 20, gap: 10 },
-  card:     { width: 150, backgroundColor: "#FDFAF4", borderRadius: 14, borderWidth: 1, borderColor: "#EDE4D4", padding: 12, position: "relative", shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6, elevation: 2 },
-  cardTop:  { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 6 },
-  dot:      { width: 6, height: 6, borderRadius: 3 },
-  cardType: { fontSize: 11, fontWeight: "600" },
-  cardTitle:{ fontFamily: SERIF, fontSize: 14, color: "#1A1410", lineHeight: 19 },
-  unstar:   { position: "absolute", top: 8, right: 8 },
-  clearTxt: { fontSize: 13, color: "#8A7D6A", fontWeight: "500" },
+
+const cr = StyleSheet.create({
+  row:      { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FDFAF4", borderRadius: 14, borderWidth: 1, borderColor: "#EDE4D4", paddingHorizontal: 14, paddingVertical: 12 },
+  iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  textWrap: { flex: 1 },
+  title:    { fontFamily: SERIF, fontSize: 16, color: "#1A1410", lineHeight: 21 },
+  sub:      { fontSize: 13, color: "#8A7D6A", lineHeight: 18, marginTop: 2 },
 });
 
 // ── Category filter bar ──────────────────────────────────────────────────────
-function FilterBar({ active, onSelect, counts }) {
+function FilterBar({ active, onSelect, counts, starredCount }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={fb.row}>
+      <TouchableOpacity
+        style={active === STARRED_KEY ? [fb.pill, { backgroundColor: "#C8A96A", borderColor: "#C8A96A" }] : fb.pill}
+        onPress={() => onSelect(STARRED_KEY)}
+        activeOpacity={0.8}
+      >
+        <Star size={13} color={active === STARRED_KEY ? "#FFFFFF" : "#C8A96A"} weight="fill" />
+        <Text style={active === STARRED_KEY ? [fb.pillTxt, fb.pillTxtActive] : fb.pillTxt}>
+          {"Favorites" + (starredCount > 0 ? " (" + starredCount + ")" : "")}
+        </Text>
+      </TouchableOpacity>
       {CATEGORIES.map(cat => {
         const isActive = active === cat.key;
         const count = cat.key === "all" ? null : counts[cat.key] || 0;
@@ -209,7 +244,7 @@ function FilterBar({ active, onSelect, counts }) {
   );
 }
 const fb = StyleSheet.create({
-  row:           { paddingHorizontal: 20, gap: 8, marginBottom: 16 },
+  row:           { paddingHorizontal: 20, gap: 8 },
   pill:          { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#EDE4D4" },
   dot:           { width: 6, height: 6, borderRadius: 3 },
   pillTxt:       { fontSize: 13, fontWeight: "600", color: "#5C534A" },
@@ -232,7 +267,7 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
       setTitle(editCard.title || editCard.sourceTitle || "");
       setUrl(editCard.url || editCard.sourceUrl || "");
       setItems(editCard.items?.length ? editCard.items : [{ text: "", done: false }]);
-      setStarred(editCard.starred || editCard.pinned || false);
+      setStarred(isStarred(editCard));
     }
   }, [editCard]);
   const reset = () => { setCardType("note"); setText(""); setTitle(""); setUrl(""); setItems([{ text: "", done: false }]); setStarred(false); };
@@ -345,25 +380,24 @@ const am = StyleSheet.create({
   saveBtnTxt:    { fontSize: 16, fontWeight: "700", color: "#FFFFFF" },
 });
 
-// ── Two-column grid ──────────────────────────────────────────────────────────
-function CardGrid({ cards, onDelete, onToggle, onStar, onTap }) {
-  const left = cards.filter((_, i) => i % 2 === 0);
-  const right = cards.filter((_, i) => i % 2 !== 0);
-  const renderCol = (col) => col.map(card => (
-    <View key={card.id} style={{ marginBottom: 12 }}>
-      <CardFace card={card} onToggle={(id, i) => onToggle(id, i)} onStar={onStar} onTap={onTap} onDelete={onDelete} />
-    </View>
-  ));
+// ── Single-column list ───────────────────────────────────────────────────────
+function CardList({ cards, onDelete, onToggle, onStar, onTap, compact }) {
   return (
-    <View style={grid.row}>
-      <View style={grid.col}>{renderCol(left)}</View>
-      <View style={grid.col}>{renderCol(right)}</View>
+    <View style={list.wrap}>
+      {cards.map(card => (
+        <View key={card.id} style={compact === true ? list.itemCompact : list.item}>
+          {compact === true
+            ? <CardRow card={card} onStar={onStar} onTap={onTap} onDelete={onDelete} />
+            : <CardFace card={card} onToggle={onToggle} onStar={onStar} onTap={onTap} onDelete={onDelete} />}
+        </View>
+      ))}
     </View>
   );
 }
-const grid = StyleSheet.create({
-  row: { flexDirection: "row", gap: 12, paddingHorizontal: 20 },
-  col: { flex: 1 },
+const list = StyleSheet.create({
+  wrap:        { paddingHorizontal: 20 },
+  item:        { marginBottom: 14 },
+  itemCompact: { marginBottom: 8 },
 });
 
 // ── Main screen ──────────────────────────────────────────────────────────────
@@ -379,8 +413,20 @@ export default function MyBoardScreen({ navigation, route }) {
   const [showModal, setShowModal] = useState(false);
   const [editCard, setEditCard] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
+  const [viewMode, setViewMode] = useState("cards");
 
   useEffect(() => { getBoardCards().then(list => setCards(list)).catch(() => {}); }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem("safar_board_view_v1")
+      .then(v => { if (v === "list" || v === "cards") setViewMode(v); })
+      .catch(() => {});
+  }, []);
+
+  const changeView = (mode) => {
+    setViewMode(mode);
+    AsyncStorage.setItem("safar_board_view_v1", mode).catch(() => {});
+  };
 
   const addCard = async (card) => { const u = await addBoardCard(card); setCards(u); invalidateBoardCache(); setShowModal(false); };
   const updateCard = async (card) => { const u = await updateBoardCard(card); setCards(u); invalidateBoardCache(); setEditCard(null); setShowModal(false); };
@@ -395,7 +441,7 @@ export default function MyBoardScreen({ navigation, route }) {
   const toggleStar = async (id) => {
     const card = cards.find(c => c.id === id);
     if (!card) return;
-    const ns = !(card.starred || card.pinned);
+    const ns = !isStarred(card);
     const u = await updateBoardCard({ ...card, starred: ns, pinned: ns });
     setCards(u); invalidateBoardCache();
   };
@@ -404,7 +450,7 @@ export default function MyBoardScreen({ navigation, route }) {
     Alert.alert("Clear favorites?", "This will unstar all your favorited items. They will stay on your board.", [
       { text: "Cancel", style: "cancel" },
       { text: "Clear", onPress: async () => {
-        const updated = cards.map(c => (c.starred || c.pinned) ? { ...c, starred: false, pinned: false } : c);
+        const updated = cards.map(c => isStarred(c) ? { ...c, starred: false, pinned: false } : c);
         setCards(updated);
         for (const c of updated) { await updateBoardCard(c); }
         invalidateBoardCache();
@@ -444,8 +490,12 @@ export default function MyBoardScreen({ navigation, route }) {
   const counts = {};
   cards.forEach(c => { const k = getCardCategory(c); counts[k] = (counts[k] || 0) + 1; });
 
-  const nonStarred = cards.filter(c => !(c.starred || c.pinned));
-  const filtered = activeFilter === "all" ? nonStarred : nonStarred.filter(c => getCardCategory(c) === activeFilter);
+  const starredCount = cards.filter(isStarred).length;
+
+  const filtered =
+    activeFilter === "all"       ? cards :
+    activeFilter === STARRED_KEY ? cards.filter(isStarred) :
+    cards.filter(c => getCardCategory(c) === activeFilter);
   const sorted = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   return (
@@ -469,15 +519,41 @@ export default function MyBoardScreen({ navigation, route }) {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
-        <FavoritesStrip cards={cards} onStar={toggleStar} onTap={handleTap} onClearFavorites={clearFavorites} />
         {cards.length > 0 ? (
           <>
-            <FilterBar active={activeFilter} onSelect={setActiveFilter} counts={counts} />
+            <View style={s.filterRow}>
+              <View style={{ flex: 1 }}>
+                <FilterBar active={activeFilter} onSelect={setActiveFilter} counts={counts} starredCount={starredCount} />
+              </View>
+              <View style={s.viewToggle}>
+                <TouchableOpacity
+                  style={viewMode === "cards" ? [s.viewBtn, s.viewBtnOn] : s.viewBtn}
+                  onPress={() => changeView("cards")}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  activeOpacity={0.8}
+                >
+                  <SquaresFour size={16} color={viewMode === "cards" ? "#FFFFFF" : "#8A7D6A"} weight="regular" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={viewMode === "list" ? [s.viewBtn, s.viewBtnOn] : s.viewBtn}
+                  onPress={() => changeView("list")}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  activeOpacity={0.8}
+                >
+                  <Rows size={16} color={viewMode === "list" ? "#FFFFFF" : "#8A7D6A"} weight="regular" />
+                </TouchableOpacity>
+              </View>
+            </View>
             {sorted.length > 0 ? (
-              <CardGrid cards={sorted} onDelete={deleteCard} onToggle={toggleItem} onStar={toggleStar} onTap={handleTap} />
+              <CardList cards={sorted} onDelete={deleteCard} onToggle={toggleItem} onStar={toggleStar} onTap={handleTap} compact={viewMode === "list"} />
             ) : (
-              <View style={s.emptyFilter}><Text style={s.emptyFilterTxt}>{"No " + (CAT_MAP[activeFilter]?.label?.toLowerCase() || "items") + " on your board yet."}</Text></View>
+              <View style={s.emptyFilter}><Text style={s.emptyFilterTxt}>{activeFilter === STARRED_KEY
+                ? "Nothing favorited yet. Tap the star on any card."
+                : "No " + (CAT_MAP[activeFilter]?.label?.toLowerCase() || "items") + " on your board yet."}</Text></View>
             )}
+            {activeFilter === STARRED_KEY && starredCount > 0 ? (
+              <TouchableOpacity style={s.clearBoardBtn} onPress={clearFavorites}><Text style={s.clearFavsTxt}>Clear all favorites</Text></TouchableOpacity>
+            ) : null}
           </>
         ) : (
           <View style={s.empty}>
@@ -516,6 +592,10 @@ const s = StyleSheet.create({
   pageTitle:    { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: -10, position: "relative", zIndex: 2, lineHeight: 40 },
   pageSub:      { fontSize: 14, color: "#FDFAF4", textAlign: "center", marginTop: 2, position: "relative", zIndex: 2, lineHeight: 17, opacity: 0.82 },
   scroll:       { paddingTop: 16 },
+  filterRow:    { flexDirection: "row", alignItems: "flex-start", paddingRight: 20, marginBottom: 16 },
+  viewToggle:   { flexDirection: "row", gap: 4, backgroundColor: "#FDFAF4", borderRadius: 20, borderWidth: 1, borderColor: "#EDE4D4", padding: 3 },
+  viewBtn:      { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  viewBtnOn:    { backgroundColor: "#4A5C48" },
   emptyFilter:    { alignItems: "center", paddingVertical: 32 },
   emptyFilterTxt: { fontSize: 15, color: "#8A7D6A" },
   empty:      { alignItems: "center", paddingHorizontal: 32, paddingTop: 40, paddingBottom: 24 },
@@ -529,4 +609,5 @@ const s = StyleSheet.create({
   quoteRef:    { fontSize: 13, color: "#8A7D6A", fontWeight: "500" },
   clearBoardBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 16, marginTop: 8 },
   clearBoardTxt: { fontSize: 14, color: "#C0504D", fontWeight: "500" },
+  clearFavsTxt:  { fontSize: 14, color: "#8A7D6A", fontWeight: "500" },
 });

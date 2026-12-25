@@ -239,6 +239,11 @@ Identical height on 14 screens: SacredPlaces, PrayerTimes, Calendar, Qibla, Grou
 - **Subtitle:** 14px, `lineHeight: 17`, `marginTop: 2`, solid `#FDFAF4` at `opacity: 0.82` (5.29:1 on `#4A5C48`), one line. PracticeLearn stays cream `#EDE6D8` with a `#5C534A` subtitle.
 - **Buttons:** 28px round (pills 28 high), 18px icons, `hitSlop` 12 on every side (24 on the right of back buttons).
 
+### My Favorites board (`MyBoardScreen.jsx`, agreed 2026-12-25)
+- One vertical list of full-width cards (`CardList`), sorted newest first. No two-column grid and no separate favorites strip: starred items sit in the main list and are filtered by a Favorites pill, first in the pill row. "Clear all favorites" shows only under that filter. Starred state is read only through `isStarred(card)`.
+- Two views, cards (default) and compact rows (`CardRow`), toggled at the right of the pill row and persisted in `safar_board_view_v1`.
+- Only saved media gets an image: `MediaThumb` looks up `sourceId` with `getMediaById`, uses `image`, else the YouTube thumbnail, else nothing (no placeholder). Duas, notes, checklists and contacts show their own content instead.
+
 ---
 
 ## 7a. Pillar hubs as built — PlanMainScreen, LearnMainScreen, PracticeMainScreen, ConnectMainScreen
