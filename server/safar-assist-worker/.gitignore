@@ -1,0 +1,10 @@
+# Local secrets: never commit these
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.secret
+
+# Wrangler working files
+.wrangler/
+node_modules/

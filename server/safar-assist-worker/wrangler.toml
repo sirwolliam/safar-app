@@ -1,0 +1,27 @@
+# Safar Assist Worker. There are no secrets in this file, and none belong here.
+# Only the optional command-line route in README.md uses it.
+
+name = "safar-assist"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Deploying stops with an error if either secret has not been set in Cloudflare.
+# These are names only. The values live in Cloudflare.
+[secrets]
+required = ["ANTHROPIC_API_KEY", "SAFAR_APP_KEY"]
+
+# The daily count for each device. If you already made this namespace in the
+# dashboard, add its ID as a line under "binding":  id = "..."
+# (the ID is not a secret). Without one, Wrangler creates a new namespace.
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+
+# Keep the Worker's own short error codes, but not Cloudflare's automatic
+# per-request entries, which include the request headers.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false

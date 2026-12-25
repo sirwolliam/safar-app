@@ -44,6 +44,7 @@ Three distinct user states drive feature prioritization:
 - **Shared modules** (`theme.js`, `AccessibilityContext.js`, `dua-content.js`, `duaLibrary.js`, `firebase.js`, `duas-data.js`) live in the **root**, imported from screens as `../` (e.g. `from "../theme"` — 43 such imports; from "../AccessibilityContext" — 15; "../dua-content" — 8; "../firebase" — 5).
 - **Why it's written down:** these locations are dictated by the import paths. Moving a shared module (e.g. `theme.js` → `screens/`) would break dozens of `../` imports for zero benefit. Leave them. The structure (screens together, shared modules one level up) is conventional and correct for this app's size — don't "tidy" it.
 - A lone `./theme` import (vs the 43 `../theme`) is a tell of a stale duplicate screen, not a reason to move theme.js.
+- **Server code** lives in `server/`, one folder per service, and is never imported by the app.
 - **Attic:** `versions/` is gone; `backups/` holds old hand-saved copies. Several orphaned files still sit in the tree (not imported from `App.js`): `components/{AudioPlayer, DuaCard, GuideCarousel, HubBar, HubQuickNav, OnboardingCarousel, SafarButton, SafarCard, SafarIcons, SafarTabBar}.jsx`, `screens/{AudioPlayer, AuthScreen, DuaCard, FocusScreen, GuideCarousel, HajjUmrahPickerScreen, HomeHeroSlideshowCompact, HomeMyJourneyCard, ImportTripScreen, OnboardingCarousel, ProfileScreen, ProfileSettingsRow, QuizReviewScreen}.jsx`, `screens/{affiliateLinks, dua-content, theme}.js`, and root `affiliateLinks.js`, `duaLibrary.js`, `i18n.js`, `audio-generation-script.js`, `family-daily-duas-fortress.js`, `general-library-duas-additions.js`, `hajj-umrah-duas-additions.js`. Git is the version history.
 
 ### Coding rules (hard-won)
@@ -392,6 +393,11 @@ Git commands go in terminal, not in Claude Code.
 - Auto-populate journey board, dates, hotel, group
 - The three-state hero card lived in the retired HubContainerScreen; today Plan and Connect show a static `SafarAssistCard` → `SafarAssist`, and Home links to it (Explore tile, intro card, countdown card)
 - Full build pending
+- **Server (agreed 2026-12-25, not yet deployed):** `server/safar-assist-worker/` is a Cloudflare Worker that holds the Anthropic API key. The key must never ship in the app. The app will `POST /extract` with `{ text }` and the headers `x-safar-app-key` and `x-safar-device-id`; replies are `{ ok: true, data }` or `{ ok: false, error, message }`, with HTTP 200 for expected failures.
+  - **Not a relay:** only `text` is read from the caller. Model, prompt, output format and limits are fixed in the Worker, which is now the one copy of the extraction prompt.
+  - `data` uses SafarAssistScreen's nested shape plus `hotel.address`, `emergencyContact` and `checklistItems` from onboarding's flat one. Onboarding must map to it when it is wired up.
+  - 30,000 characters of text at most, and 15 requests per device per UTC day. **Never limit by IP:** a group shares one hotel connection.
+  - Nothing from the request body is logged. Consent wording must say *Safar* doesn't store the text; Anthropic can keep API text for up to 30 days.
 
 **Group-leader tier — decisions held open:**
 (Added 23 Dec 2026. Nothing is built.)
@@ -446,6 +452,7 @@ These decisions were made after discussion and should not be reversed without go
 
 ## 11. Known issues (verified 2026-10-26)
 
+- **No Claude call in the app works (2026-12-25).** OnboardingFlow, SafarAssistScreen, `components/AskModal.jsx` ("Ask Safar" on DuaDetail) and the unused ImportTripScreen call Anthropic directly with no API key, using `claude-sonnet-4-20250514`, retired 2026-06-15. The Worker in `server/` will fix booking text once the app is wired to it. It does not cover photos, PDF or Word files, or Ask Safar.
 - **Onboarding import does not save checklist items (2026-12-25).** The write went to a key nothing read and was removed; the review card and intro copy still mention checklist items. A real version must decide the list name, whether items join a built-in list, and what a second import does.
 - **Learn → Duas Explore tile passes no `mode`.** `navigation.navigate("PilgrimageDuas")` (LearnMainScreen); PilgrimageDuas falls back to `route?.params?.mode ?? "umrah"`, so it always opens **Umrah**. (Home's Explore tiles no longer include Duas.)
 - **`safar.app` placeholder.** "Share Safar" text on all four hubs says "https://safar.app (link coming soon)"; SupportScreen links `mailto:support@safar.app` and `https://safar.app` and mentions support@safar.app in an FAQ answer. `firebase.js` uses `guest@safar.app` as a local placeholder identity.
