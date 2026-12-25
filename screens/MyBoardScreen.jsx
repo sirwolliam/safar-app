@@ -26,6 +26,7 @@ import {
 } from "../bookmarkStore";
 import { getDuaById } from "../dua-content";
 import { getMediaById } from "../media-content";
+import { makeId } from "../checklistStore";
 
 const SERIF = "SourceSerif4-Regular";
 const { width: SW } = Dimensions.get("window");
@@ -118,8 +119,8 @@ function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
     const total = (card.items || []).length;
     return wrap(
       <>{card.title ? <Text style={cf.cardTitle} numberOfLines={1}>{card.title}</Text> : null}
-      {(card.items || []).slice(0, 4).map((item, i) => (
-        <TouchableOpacity key={i} style={cf.checkRow} onPress={() => onToggle(card.id, i)} activeOpacity={0.8}>
+      {(card.items || []).slice(0, 4).map((item) => (
+        <TouchableOpacity key={item.id} style={cf.checkRow} onPress={() => onToggle(card.id, item.id)} activeOpacity={0.8}>
           <View style={item.done ? [cf.checkBox, cf.checkBoxDone] : cf.checkBox}>
             {item.done ? <Check size={12} color="#FFFFFF" weight="bold" /> : null}
           </View>
@@ -252,12 +253,14 @@ const fb = StyleSheet.create({
 });
 
 // ── Add/Edit modal ───────────────────────────────────────────────────────────
+function newItem() { return { id: makeId("bitem-"), text: "", done: false }; }
+
 function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
   const [cardType, setCardType] = useState("note");
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
-  const [items, setItems] = useState([{ text: "", done: false }]);
+  const [items, setItems] = useState(() => [newItem()]);
   const [starred, setStarred] = useState(false);
   const isEdit = !!editCard;
   useEffect(() => {
@@ -266,11 +269,11 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
       setText(editCard.text || "");
       setTitle(editCard.title || editCard.sourceTitle || "");
       setUrl(editCard.url || editCard.sourceUrl || "");
-      setItems(editCard.items?.length ? editCard.items : [{ text: "", done: false }]);
+      setItems(editCard.items?.length ? editCard.items : [newItem()]);
       setStarred(isStarred(editCard));
     }
   }, [editCard]);
-  const reset = () => { setCardType("note"); setText(""); setTitle(""); setUrl(""); setItems([{ text: "", done: false }]); setStarred(false); };
+  const reset = () => { setCardType("note"); setText(""); setTitle(""); setUrl(""); setItems([newItem()]); setStarred(false); };
   const handleClose = () => { reset(); onClose(); };
   const handleSave = () => {
     const base = editCard
@@ -285,9 +288,9 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
     else card = { ...base, text: text.trim(), title: title.trim() };
     onSave(card); reset();
   };
-  const addItem = () => setItems(prev => [...prev, { text: "", done: false }]);
-  const updateItem = (i, txt) => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, text: txt } : it));
-  const removeItem = (i) => setItems(prev => prev.filter((_, idx) => idx !== i));
+  const addItem = () => setItems(prev => [...prev, newItem()]);
+  const updateItem = (id, txt) => setItems(prev => prev.map(it => it.id === id ? { ...it, text: txt } : it));
+  const removeItem = (id) => setItems(prev => prev.filter(it => it.id !== id));
   const activeType = editCard?.type === "bookmark" ? "note" : cardType;
   return (
     <Modal visible={visible} animationType="slide" transparent>
@@ -321,10 +324,10 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
               {activeType === "checklist" && (
                 <View style={am.checkWrap}>
                   {items.map((item, i) => (
-                    <View key={i} style={am.itemRow}>
+                    <View key={item.id} style={am.itemRow}>
                       <View style={am.itemDot} />
-                      <TextInput style={am.itemInput} placeholder={"Item " + (i + 1)} placeholderTextColor="#8A7D6A" value={item.text} onChangeText={v => updateItem(i, v)} autoFocus={i === 0 && !isEdit} onSubmitEditing={addItem} returnKeyType="next" />
-                      {items.length > 1 ? <TouchableOpacity onPress={() => removeItem(i)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Trash size={16} color="#C8BFB2" weight="regular" /></TouchableOpacity> : null}
+                      <TextInput style={am.itemInput} placeholder={"Item " + (i + 1)} placeholderTextColor="#8A7D6A" value={item.text} onChangeText={v => updateItem(item.id, v)} autoFocus={i === 0 && !isEdit} onSubmitEditing={addItem} returnKeyType="next" />
+                      {items.length > 1 ? <TouchableOpacity onPress={() => removeItem(item.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Trash size={16} color="#C8BFB2" weight="regular" /></TouchableOpacity> : null}
                     </View>
                   ))}
                   <TouchableOpacity style={am.addItemBtn} onPress={addItem}><Plus size={14} color="#4A5C48" weight="bold" /><Text style={am.addItemTxt}>Add item</Text></TouchableOpacity>
@@ -431,10 +434,10 @@ export default function MyBoardScreen({ navigation, route }) {
   const addCard = async (card) => { const u = await addBoardCard(card); setCards(u); invalidateBoardCache(); setShowModal(false); };
   const updateCard = async (card) => { const u = await updateBoardCard(card); setCards(u); invalidateBoardCache(); setEditCard(null); setShowModal(false); };
   const deleteCard = async (id) => { const u = await deleteBoardCard(id); setCards(u); invalidateBoardCache(); };
-  const toggleItem = async (cardId, itemIdx) => {
+  const toggleItem = async (cardId, itemId) => {
     const card = cards.find(c => c.id === cardId);
     if (!card) return;
-    const updatedItems = (card.items || []).map((it, i) => i === itemIdx ? { ...it, done: !it.done } : it);
+    const updatedItems = (card.items || []).map(it => it.id === itemId ? { ...it, done: !it.done } : it);
     const u = await updateBoardCard({ ...card, items: updatedItems });
     setCards(u); invalidateBoardCache();
   };

@@ -18,6 +18,7 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getDuaById } from "./dua-content";
+import { makeId } from "./checklistStore";
 
 // ── Storage keys ─────────────────────────────────────────────────────────────
 const BOARD_KEY = "safar_journey_board_v1";
@@ -34,17 +35,48 @@ export const MEDIA_BOOKMARKS_KEY = LEGACY_MEDIA_KEY;
 
 // ── Internal: read/write the board ───────────────────────────────────────────
 let _boardCache = null;
+let _boardLoad = null; // in-flight load, shared so concurrent callers can't backfill twice
 
-async function readBoard() {
-  if (_boardCache) return _boardCache;
+// Older checklist cards stored items without ids. Give those items one; items that
+// already have an id keep it. Returns the same array when nothing needed changing.
+function backfillItemIds(board) {
+  let changed = false;
+  const next = board.map((card) => {
+    if (!card || !Array.isArray(card.items)) return card;
+    let cardChanged = false;
+    const items = card.items.map((it) => {
+      if (!it || typeof it !== "object" || it.id) return it;
+      cardChanged = true;
+      return { ...it, id: makeId("bitem-") };
+    });
+    if (!cardChanged) return card;
+    changed = true;
+    return { ...card, items };
+  });
+  return changed ? next : board;
+}
+
+async function loadBoard() {
+  let board = [];
   try {
     const raw = await AsyncStorage.getItem(BOARD_KEY);
-    _boardCache = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(_boardCache)) _boardCache = [];
-  } catch {
-    _boardCache = [];
-  }
-  return _boardCache;
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) board = parsed;
+  } catch {}
+  const withIds = backfillItemIds(board);
+  _boardCache = withIds;
+  // One-time write-back. writeBoard swallows failures, so the in-memory ids still work.
+  if (withIds !== board) await writeBoard(withIds);
+  return withIds;
+}
+
+async function readBoard() {
+  // Wait for a load in progress, including its write-back, so that write-back
+  // can never land after (and overwrite) a later change.
+  if (_boardLoad) return _boardLoad;
+  if (_boardCache) return _boardCache;
+  _boardLoad = loadBoard();
+  try { return await _boardLoad; } finally { _boardLoad = null; }
 }
 
 async function writeBoard(list) {

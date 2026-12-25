@@ -2,7 +2,7 @@
  * firebase.js — Safar
  * Real Firebase: Anonymous Auth + Firestore (JS SDK, Expo Go compatible).
  * Data model (all top-level collections):
- *   groups/{id}        { name, ownerUid, memberUids:[], createdAt }
+ *   groups/{id}        { name, ownerUid, memberUids:[], orgId, createdAt }
  *   milestones/{id}    { groupId, uid, author, text, ameen:[], createdAt }
  *   inviteCodes/{CODE} { groupId, createdAt }
  *   users/{uid}        { displayName, journeyType, updatedAt }
@@ -113,6 +113,7 @@ export async function setUserJourney(journeyType) {
 export async function createGroup(uid, name) {
   const ref = await addDoc(collection(db, "groups"), {
     name, ownerUid: uid, memberUids: [uid], createdAt: serverTimestamp(),
+    orgId: null, // reserved for a future org tier; explicit null because queries can't match a missing field
   });
   return { id: ref.id, name, ownerUid: uid, memberUids: [uid] };
 }

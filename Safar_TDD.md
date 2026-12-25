@@ -393,6 +393,13 @@ Git commands go in terminal, not in Claude Code.
 - The three-state hero card lived in the retired HubContainerScreen; today Plan and Connect show a static `SafarAssistCard` → `SafarAssist`, and Home links to it (Explore tile, intro card, countdown card)
 - Full build pending
 
+**Group-leader tier — decisions held open:**
+(Added 23 Dec 2026. Nothing is built. See `claude/safar-note-favorites-card-layout.md`'s sibling contingency doc.)
+- **Entitlement:** when in-app purchase is built, route every access check through a single `hasFullAccess()` rather than reading the StoreKit receipt inline. Bulk seats and redemption codes would be a second source of entitlement, which is a branch inside one function and a hunt through every screen without it.
+- **Firestore rules:** the rules still need hardening before launch. While writing them, confirm the shape could later express "an org admin may read every group under their org" without being torn up. Think about it once; write only what v1 needs.
+- `createGroup` writes `orgId: null` on every new group, reserved and unread. Groups created before this lack the field and need a backfill before any `orgId == null` query.
+- Board checklist items carry generated ids (`makeId("bitem-")`) rather than array positions; `bookmarkStore.js` backfills older stored cards on load. `checklistStore.js` items already had ids.
+
 **Unresolved screen questions:**
 - `ImportTripScreen` — likely tied to SafarAssist; orphaned (not imported). Keep/wire/retire?
 - `NotificationsScreen` — registered in HomeStack, but nothing navigates to it. Not-yet-wired or abandoned?

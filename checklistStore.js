@@ -152,7 +152,7 @@ export async function getAllCategoryProgress() {
 
 const CUSTOM_CHECKLISTS_KEY = "safar_custom_checklists_v1";
 
-function makeId(prefix) {
+export function makeId(prefix) {
   return prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
 }
 
