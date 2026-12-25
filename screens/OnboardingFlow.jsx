@@ -35,7 +35,7 @@
  *   safar_journey_type_v1      "umrah" | "hajj" | "learn"
  *   safar_departure_date_v1    ISO date string (Hajj/Umrah only)
  *   safar_import_done_v1       "true" if import completed
- *   safar_journey_contacts_v1  JSON string — from AI import
+ *   safar_journey_contacts_v1  array of contact records — appended by AI import
  *   safar_calendar_v1          array of CalendarScreen entries — appended by AI import
  *
  * CRITICAL RULES:
@@ -46,7 +46,7 @@
  *   - No transparent={false} + statusBarTranslucent in Modal
  */
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   View,
   Text,
@@ -63,6 +63,7 @@ import {
   SafeAreaView,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { appendContacts, contactsFromImport } from "../contactsStore";
 // expo-document-picker: install with `npx expo install expo-document-picker` to enable file upload
 // import * as DocumentPicker from "expo-document-picker";
 
@@ -116,7 +117,6 @@ const K = {
   journeyType: "safar_journey_type_v1",
   departure:   "safar_departure_date_v1",
   importDone:  "safar_import_done_v1",
-  contacts:    "safar_journey_contacts_v1",
   cal:         "safar_calendar_v1",
 };
 
@@ -566,7 +566,7 @@ async function saveExtractedData(extracted) {
   if (extracted.departure_date) {
     saves.push(AsyncStorage.setItem(K.departure, extracted.departure_date));
   }
-  const contacts = {
+  const contacts = contactsFromImport({
     hotel:            extracted.hotel_name         || null,
     hotelAddress:     extracted.hotel_address      || null,
     airline:          extracted.airline            || null,
@@ -575,8 +575,8 @@ async function saveExtractedData(extracted) {
     groupLeader:      extracted.group_leader       || null,
     groupLeaderPhone: extracted.group_leader_phone || null,
     emergency:        extracted.emergency_contact  || null,
-  };
-  saves.push(AsyncStorage.setItem(K.contacts, JSON.stringify(contacts)));
+  });
+  await appendContacts(contacts);
   const existingCalRaw = await AsyncStorage.getItem(K.cal);
   let existingCal = [];
   try { const p = JSON.parse(existingCalRaw ?? "[]"); if (Array.isArray(p)) existingCal = p; } catch (_) {}

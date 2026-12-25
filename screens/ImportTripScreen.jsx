@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path, Rect, Circle } from "react-native-svg";
+import { loadContacts } from "../contactsStore";
 
 // expo-document-picker works in Expo Go — install with: npx expo install expo-document-picker
 // expo-image-picker needs a dev build — install with: npx expo install expo-image-picker
@@ -399,7 +400,7 @@ ${fileContent.slice(0, 8000)}` }],
       }
 
       // 2. Contacts — hotel, airline, agent, group leader
-      const currentContacts = JSON.parse(await AsyncStorage.getItem(CONTACTS_KEY) ?? "[]");
+      const currentContacts = await loadContacts();
       const newContacts = [...currentContacts];
 
       const addContact = (name, role, phone, email) => {

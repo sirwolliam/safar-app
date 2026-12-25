@@ -25,6 +25,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { addBoardCard } from "../bookmarkStore";
+import { loadContacts } from "../contactsStore";
 import {
   CaretLeft, CaretRight, ShieldCheck, LockSimple, Timer,
   AirplaneTakeoff, CalendarBlank, FileText, ListChecks,
@@ -44,7 +46,6 @@ const { width: SW } = Dimensions.get("window");
 // ── Storage keys — must match JourneyScreen.jsx ───────────────────────────────
 const DEPARTURE_KEY = "safar_departure_date_v1";
 const CONTACTS_KEY  = "safar_journey_contacts_v1";
-const BOARD_KEY     = "safar_journey_board_v1";
 const CAL_KEY       = "safar_calendar_v1";
 
 // ── Extraction prompt ─────────────────────────────────────────────────────────
@@ -404,7 +405,7 @@ export default function SafarAssistScreen({ navigation }) {
       }
 
       // 2. Contacts — hotel, airline, agent, group leader
-      const currentContacts = JSON.parse(await AsyncStorage.getItem(CONTACTS_KEY) ?? "[]");
+      const currentContacts = await loadContacts();
       const newContacts = [...currentContacts];
 
       const addContact = (name, role, phone, email) => {
@@ -431,7 +432,6 @@ export default function SafarAssistScreen({ navigation }) {
       }
 
       // 3. Board — pin a trip summary card
-      const currentBoard = JSON.parse(await AsyncStorage.getItem(BOARD_KEY) ?? "[]");
       const summaryLines = [
         extracted.departure?.date  ? `Departure: ${extracted.departure.date}${extracted.departure.flight ? " \u00b7 " + extracted.departure.flight : ""}` : null,
         extracted.hotel?.name      ? `Hotel: ${extracted.hotel.name}` : null,
@@ -448,7 +448,8 @@ export default function SafarAssistScreen({ navigation }) {
         pinned:    true,
         createdAt: new Date().toISOString(),
       };
-      saves.push(AsyncStorage.setItem(BOARD_KEY, JSON.stringify([tripCard, ...currentBoard])));
+      // Through the store, so its in-memory board includes this card
+      saves.push(addBoardCard(tripCard));
 
       // 4. Calendar entries — append to safar_calendar_v1 in CalendarScreen's shape
       const existingCal = JSON.parse(await AsyncStorage.getItem(CAL_KEY) ?? "[]");

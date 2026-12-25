@@ -32,6 +32,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import HeaderPatternBg from "../HeaderPatternBg";
 import SafarAssistCard from "../SafarAssistCard";
 import { setContactBookmarked } from "../bookmarkStore";
+import { loadContacts } from "../contactsStore";
 import {
   CaretLeft, Plus, MagnifyingGlass, X, Star, Phone, ChatCircle,
   EnvelopeSimple, Note, PencilSimple, Trash, Camera,
@@ -380,8 +381,8 @@ export default function MyContactsScreen({ navigation, route }) {
   const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(CONTACTS_KEY)
-      .then(v => { if (v) setContacts(JSON.parse(v)); })
+    loadContacts()
+      .then(setContacts)
       .catch(() => {});
   }, []);
 

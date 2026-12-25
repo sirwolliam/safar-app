@@ -400,6 +400,8 @@ Git commands go in terminal, not in Claude Code.
 - `createGroup` writes `orgId: null` on every new group, reserved and unread. Groups created before this lack the field and need a backfill before any `orgId == null` query.
 - Board checklist items carry generated ids (`makeId("bitem-")`) rather than array positions; `bookmarkStore.js` backfills older stored cards on load. `checklistStore.js` items already had ids.
 
+**Contacts storage (agreed 2026-12-25):** `safar_journey_contacts_v1` is an array of `{ id, name, role, phone, whatsapp, email, note, starred, photoUri }`. Always read it through `loadContacts()` in `contactsStore.js`, which repairs the single object older onboarding imports saved. The onboarding import appends via `appendContacts()`; imports must never replace the array. Board cards are added through `bookmarkStore.js`, never by writing the board key directly.
+
 **Unresolved screen questions:**
 - `ImportTripScreen` — likely tied to SafarAssist; orphaned (not imported). Keep/wire/retire?
 - `NotificationsScreen` — registered in HomeStack, but nothing navigates to it. Not-yet-wired or abandoned?
@@ -444,7 +446,6 @@ These decisions were made after discussion and should not be reversed without go
 
 ## 11. Known issues (verified 2026-10-26)
 
-- **Onboarding import replaces saved contacts (found 2026-12-25).** `saveExtractedData` in `OnboardingFlow.jsx` writes a single object to `safar_journey_contacts_v1`, which MyContacts and SafarAssist use as an array. Existing contacts are lost, and both screens fail on the object. Not fixed yet.
 - **Onboarding import does not save checklist items (2026-12-25).** The write went to a key nothing read and was removed; the review card and intro copy still mention checklist items. A real version must decide the list name, whether items join a built-in list, and what a second import does.
 - **Learn → Duas Explore tile passes no `mode`.** `navigation.navigate("PilgrimageDuas")` (LearnMainScreen); PilgrimageDuas falls back to `route?.params?.mode ?? "umrah"`, so it always opens **Umrah**. (Home's Explore tiles no longer include Duas.)
 - **`safar.app` placeholder.** "Share Safar" text on all four hubs says "https://safar.app (link coming soon)"; SupportScreen links `mailto:support@safar.app` and `https://safar.app` and mentions support@safar.app in an FAQ answer. `firebase.js` uses `guest@safar.app` as a local placeholder identity.
