@@ -15,7 +15,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View, Text, Image, ScrollView, TouchableOpacity, TextInput, StyleSheet,
-  Modal, ActivityIndicator, KeyboardAvoidingView, Platform, Alert, Dimensions,
+  Modal, ActivityIndicator, KeyboardAvoidingView, Platform, Alert, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
@@ -160,6 +160,12 @@ function GroupCard({ group, meta, name, memberCount, latest, onPress }) {
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function GroupsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const currentUser = getCurrentUser();
 
   const [realGroups, setRealGroups] = useState([]);
@@ -264,18 +270,20 @@ export default function GroupsScreen({ navigation, route }) {
   return (
     <View style={styles.root}>
       {/* ── Sage Ornate Header — matches CalendarScreen's real implementation ── */}
-      <View style={styles.header}>
+      <View style={[styles.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[styles.headerTopRow, { paddingTop: insets.top + 10 }]}>
+        <View style={[styles.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity style={styles.headerBtn} onPress={() => { const returnToTab = route?.params?.returnToTab; if (returnToTab) { navigation?.getParent?.()?.navigate?.(returnToTab); } else { navigation?.goBack?.(); } }} hitSlop={{ top:12, bottom:12, left:12, right:24 }} activeOpacity={0.8}>
-            <CaretLeft size={20} color="#1A1712" weight="bold" />
+            <CaretLeft size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn} onPress={() => setShowAdd(true)} hitSlop={{ top:12, bottom:12, left:24, right:12 }} activeOpacity={0.8}>
-            <Plus size={20} color="#1A1712" weight="bold" />
+            <Plus size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.headerTitle}>Groups</Text>
-        <Text style={styles.headerSub}>Stay close to the people you're travelling with</Text>
+        <View pointerEvents="none">
+          <Text style={styles.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Groups</Text>
+        </View>
+        <Text style={styles.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>Stay close to the people you're travelling with</Text>
       </View>
 
       {/* ── My Groups / Shared with Me ── */}
@@ -507,11 +515,11 @@ export default function GroupsScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   root: { flex:1, backgroundColor:PAGE_BG },
 
-  header: { backgroundColor:SAGE, minHeight:160, position:"relative", overflow:"hidden", paddingHorizontal:16, paddingBottom:20 },
+  header: { backgroundColor:SAGE, position:"relative", overflow:"hidden", paddingHorizontal:16, paddingBottom:10 },
   headerTopRow: { flexDirection:"row", alignItems:"center", justifyContent:"space-between" },
-  headerBtn: { width:36, height:36, borderRadius:18, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
-  headerTitle: { fontFamily:SERIF, fontSize:38, color:CARD_BG, textAlign:"center", marginTop:12 },
-  headerSub: { fontSize:14, color:"rgba(253,250,244,0.82)", textAlign:"center", marginTop:4 },
+  headerBtn: { width:28, height:28, borderRadius:14, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
+  headerTitle: { fontFamily:SERIF, fontSize:38, color:CARD_BG, textAlign:"center", marginTop:-10, lineHeight:40 },
+  headerSub: { fontSize:14, color:"#FDFAF4", textAlign:"center", marginTop:2, lineHeight:17, opacity:0.82 },
 
   filterRow: { flexDirection:"row", gap:8, backgroundColor:PAGE_BG, paddingHorizontal:16, paddingTop:16, paddingBottom:4 },
   filterPill: { flex:1, alignItems:"center", paddingVertical:10, borderRadius:20, backgroundColor:CARD_BG, borderWidth:1, borderColor:BORDER },

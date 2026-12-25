@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, Linking, Image, PanResponder, Dimensions, Modal,
+  StyleSheet, Linking, Image, PanResponder, Dimensions, useWindowDimensions, Modal,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -394,6 +394,12 @@ const createFnStyles = () => StyleSheet.create({
 export default function SacredPlacesScreen({ navigation, route }) {
   const { colors } = useAccessibility();
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const s    = useMemo(() => createStyles(colors),   [colors]);
   const scS  = useMemo(() => createScStyles(colors), [colors]);
   const oLcS = useMemo(() => createOlcStyles(),      []);
@@ -451,9 +457,9 @@ export default function SacredPlacesScreen({ navigation, route }) {
     <View style={s.safe}>
 
       {/* ── Ornate pattern header (matches CalendarScreen / GroupsScreen) ── */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 2 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.headerBtn}
             onPress={() => navigation?.goBack?.()}
@@ -464,8 +470,10 @@ export default function SacredPlacesScreen({ navigation, route }) {
           </TouchableOpacity>
           <View style={{ width: 28 }} />
         </View>
-        <Text style={s.headerTitle}>Ziyarah</Text>
-        <Text style={s.headerSubtitle}>(Historical places to visit)</Text>
+        <View pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Ziyarah</Text>
+        </View>
+        <Text style={s.headerSubtitle} numberOfLines={1} maxFontSizeMultiplier={1.6}>(Historical places to visit)</Text>
       </View>
 
       {/* ── City toggle — below header, outside ScrollView ── */}
@@ -611,11 +619,11 @@ const createStyles = (C) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.background },
 
   // ── Ornate pattern header (matches CalendarScreen / GroupsScreen exactly) ──
-  header:        { backgroundColor: "#4A5C48", minHeight: 70, position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
+  header:        { backgroundColor: "#4A5C48", position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
   headerTopRow:  { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerBtn:     { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#D4D0CA", alignItems: "center", justifyContent: "center" },
   headerTitle:   { fontFamily: SERIF, fontSize: 38, lineHeight: 40, color: "#FDFAF4", textAlign: "center", marginTop: -10 },
-  headerSubtitle:{ fontFamily: SERIF, fontSize: 13, lineHeight: 15, color: "#FDFAF4", opacity: 0.75, textAlign: "center", marginTop: 2 },
+  headerSubtitle:{ fontFamily: SERIF, fontSize: 14, lineHeight: 17, color: "#FDFAF4", opacity: 0.82, textAlign: "center", marginTop: 2 },
 
   // ── City toggle ──
   cityToggle:        { flexDirection: "row", marginHorizontal: 20, marginTop: 6, marginBottom: 6, backgroundColor: C.card, borderRadius: 999, padding: 3, borderWidth: 1, borderColor: C.border },

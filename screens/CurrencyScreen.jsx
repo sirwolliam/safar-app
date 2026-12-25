@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  StyleSheet, ActivityIndicator, StatusBar, Dimensions,
+  StyleSheet, ActivityIndicator, StatusBar, Dimensions, useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -52,6 +52,12 @@ function formatAmount(val, code) {
 
 export default function CurrencyScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [sarAmount,     setSarAmount]     = useState("100");
   const [rates,         setRates]         = useState(FALLBACK_RATES);
   const [loading,       setLoading]       = useState(false);
@@ -117,19 +123,21 @@ export default function CurrencyScreen({ navigation }) {
     <View style={s.root}>
       <StatusBar barStyle="dark-content" />
 
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 8 }]}>
-          <TouchableOpacity style={s.chipBtn} onPress={() => navigation?.goBack?.()}>
-            <ArrowLeft size={20} color="#1A1410" weight="regular" />
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
+          <TouchableOpacity style={s.chipBtn} onPress={() => navigation?.goBack?.()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }}>
+            <ArrowLeft size={18} color="#1A1410" weight="regular" />
           </TouchableOpacity>
-          <TouchableOpacity style={s.chipBtn} onPress={fetchRates}>
+          <TouchableOpacity style={s.chipBtn} onPress={fetchRates} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             {loading
               ? <ActivityIndicator size="small" color="#1A1410" />
-              : <ArrowsClockwise size={20} color="#1A1410" weight="regular" />}
+              : <ArrowsClockwise size={18} color="#1A1410" weight="regular" />}
           </TouchableOpacity>
         </View>
-        <Text style={s.pageTitle}>Currency</Text>
+        <View pointerEvents="none">
+          <Text style={s.pageTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Currency</Text>
+        </View>
       </View>
 
       <Text style={s.intro}>
@@ -252,10 +260,10 @@ export default function CurrencyScreen({ navigation }) {
 
 const s = StyleSheet.create({
   root:             { flex: 1, backgroundColor: "#F5F0E8" },
-  header:           { backgroundColor: "#4A5C48", position: "relative", overflow: "hidden", minHeight: 140, paddingHorizontal: 16, paddingBottom: 16 },
+  header:           { backgroundColor: "#4A5C48", position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
   headerTopRow:     { flexDirection: "row", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 2 },
-  chipBtn:          { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
-  pageTitle:        { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: 8, position: "relative", zIndex: 2 },
+  chipBtn:          { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
+  pageTitle:        { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: -10, position: "relative", zIndex: 2, lineHeight: 40 },
   intro:            { fontSize: 14, color: "#5C534A", lineHeight: 20, textAlign: "center", paddingHorizontal: 24, marginTop: 10, marginBottom: 16 },
   scroll:           { flex: 1 },
   scrollContent:    { paddingBottom: 24 },

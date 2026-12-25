@@ -7,7 +7,7 @@
 import React, { useState, useCallback, useRef } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, TextInput, ActivityIndicator, Platform, Dimensions,
+  StyleSheet, TextInput, ActivityIndicator, Platform, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
@@ -55,6 +55,12 @@ function formatTime(t) {
 export default function PrayerTimesScreen({ navigation, route }) {
   const SW = Dimensions.get("window").width;
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [times,        setTimes]        = useState(null);
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState(null);
@@ -123,21 +129,21 @@ export default function PrayerTimesScreen({ navigation, route }) {
     <View style={s.safe}>
 
       {/* Header */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
-          <TouchableOpacity style={s.backBtn} onPress={() => { const returnToTab = route?.params?.returnToTab; if (returnToTab) { navigation?.getParent?.()?.navigate?.(returnToTab); } else { navigation?.goBack?.(); } }} activeOpacity={0.8}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
+          <TouchableOpacity style={s.backBtn} onPress={() => { const returnToTab = route?.params?.returnToTab; if (returnToTab) { navigation?.getParent?.()?.navigate?.(returnToTab); } else { navigation?.goBack?.(); } }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }} activeOpacity={0.8}>
             <Text style={s.backArrow}>{"‹"}</Text>
           </TouchableOpacity>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <TouchableOpacity style={s.refreshBtn} onPress={() => load({ force: true })} activeOpacity={0.8}>
+            <TouchableOpacity style={s.refreshBtn} onPress={() => load({ force: true })} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} activeOpacity={0.8}>
               <Text style={s.refreshIcon}>↺</Text>
             </TouchableOpacity>
           </View>
         </View>
-        <View style={s.headerCenter}>
-          <Text style={s.headerTitle}>Prayer Times</Text>
-          <Text style={s.headerSub}>{dayLabel}</Text>
+        <View style={s.headerCenter} pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Prayer Times</Text>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>{dayLabel}</Text>
         </View>
       </View>
 
@@ -262,16 +268,16 @@ const s = StyleSheet.create({
   scroll: { paddingHorizontal:20, paddingTop:2 },
 
   // Header
-  header:       { backgroundColor:"#4A5C48", minHeight:170, position:"relative", overflow:"hidden", paddingHorizontal:20, paddingBottom:14 },
+  header:       { backgroundColor:"#4A5C48", position:"relative", overflow:"hidden", paddingHorizontal:16, paddingBottom:10 },
   headerTopRow: { flexDirection:"row", alignItems:"center", justifyContent:"space-between" },
-  backBtn:      { width:36, height:36, borderRadius:18, backgroundColor:"#FDFAF4", alignItems:"center", justifyContent:"center", shadowColor:"#4A2E10", shadowOffset:{width:0,height:2}, shadowOpacity:0.10, shadowRadius:4, elevation:2 },
-  backArrow:    { fontSize:22, color:"#100E0A", lineHeight:26 },
-  headerCenter: { alignItems:"center", marginTop:16 },
+  backBtn:      { width:28, height:28, borderRadius:14, backgroundColor:"#FDFAF4", alignItems:"center", justifyContent:"center", shadowColor:"#4A2E10", shadowOffset:{width:0,height:2}, shadowOpacity:0.10, shadowRadius:4, elevation:2 },
+  backArrow:    { fontSize:20, color:"#100E0A", lineHeight:22 },
+  headerCenter: { alignItems:"center", marginTop:-10 },
   headerRow:    { flexDirection:"row", alignItems:"center", justifyContent:"space-between" },
-  headerTitle:  { fontFamily:SERIF, fontSize:38, color:"#FDFAF4", fontWeight:"400" },
-  headerSub:    { fontSize:15, color:"#FDFAF4", fontWeight:"500", marginTop:11 },
-  refreshBtn:   { width:36, height:36, borderRadius:18, backgroundColor:"#FDFAF4", alignItems:"center", justifyContent:"center" },
-  refreshIcon:  { fontSize:20, color:"#1E3D30" },
+  headerTitle:  { fontFamily:SERIF, fontSize:38, color:"#FDFAF4", fontWeight:"400", lineHeight:40 },
+  headerSub:    { fontSize:14, color:"#FDFAF4", marginTop:2, lineHeight:17, opacity:0.82 },
+  refreshBtn:   { width:28, height:28, borderRadius:14, backgroundColor:"#FDFAF4", alignItems:"center", justifyContent:"center" },
+  refreshIcon:  { fontSize:20, lineHeight:22, color:"#1E3D30" },
 
   // Location bar
   locationBar:    { flexDirection:"row", alignItems:"center", backgroundColor:"#F5EDE0", borderRadius:14, borderWidth:1, borderColor:"#C8BFB2", paddingHorizontal:18, paddingVertical:12, marginBottom:8, marginTop:16, shadowColor:"#4A2E10", shadowOffset:{width:0,height:2}, shadowOpacity:0.14, shadowRadius:6, elevation:3 },

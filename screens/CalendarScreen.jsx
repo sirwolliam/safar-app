@@ -6,7 +6,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, Modal, Animated, TextInput,
-  KeyboardAvoidingView, Platform, Share, Alert, Dimensions,
+  KeyboardAvoidingView, Platform, Share, Alert, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -181,6 +181,12 @@ const ec = StyleSheet.create({
 export default function CalendarScreen({ navigation, route }) {
   const SW = Dimensions.get("window").width;
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const today = todayStr();
   const todayDate = new Date();
 
@@ -340,9 +346,9 @@ export default function CalendarScreen({ navigation, route }) {
     <View style={s.safe}>
 
       {/* Header */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.headerBtn}
             onPress={() => {
@@ -356,7 +362,7 @@ export default function CalendarScreen({ navigation, route }) {
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }}
             activeOpacity={0.8}
           >
-            <CaretLeft size={20} color="#1A1712" weight="bold" />
+            <CaretLeft size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
           <TouchableOpacity
             style={s.headerBtn}
@@ -364,10 +370,12 @@ export default function CalendarScreen({ navigation, route }) {
             hitSlop={{ top: 12, bottom: 12, left: 24, right: 12 }}
             activeOpacity={0.8}
           >
-            <Plus size={20} color="#1A1712" weight="bold" />
+            <Plus size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
         </View>
-        <Text style={s.headerTitle}>Calendar</Text>
+        <View pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Calendar</Text>
+        </View>
       </View>
 
       <ScrollView
@@ -682,10 +690,10 @@ const s = StyleSheet.create({
   safe:          { flex: 1, backgroundColor: "#F5F0E8" },
 
   // Header
-  header:        { backgroundColor: "#4A5C48", minHeight: 160, position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 20 },
+  header:        { backgroundColor: "#4A5C48", position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
   headerTopRow:  { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  headerBtn:     { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#D4D0CA", alignItems: "center", justifyContent: "center" },
-  headerTitle:   { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: 12 },
+  headerBtn:     { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#D4D0CA", alignItems: "center", justifyContent: "center" },
+  headerTitle:   { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: -10, lineHeight: 40 },
 
   // Scroll
   scroll:        { flex: 1 },

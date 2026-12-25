@@ -25,7 +25,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, Modal, TextInput, KeyboardAvoidingView,
-  Platform, Linking, Alert, Dimensions, Image,
+  Platform, Linking, Alert, Dimensions, useWindowDimensions, Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -367,6 +367,12 @@ const cm = StyleSheet.create({
 // ── Main screen ───────────────────────────────────────────────────────────────
 export default function MyContactsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [contacts,      setContacts]      = useState([]);
   const [showModal,     setShowModal]     = useState(false);
   const [editContact,   setEditContact]   = useState(null);
@@ -417,9 +423,9 @@ export default function MyContactsScreen({ navigation, route }) {
   return (
     <View style={s.safe}>
       {/* Header — already on the real Ornate pattern, palette fixed here */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.backBtn}
             onPress={() => {
@@ -427,17 +433,18 @@ export default function MyContactsScreen({ navigation, route }) {
               if (returnToTab) navigation?.getParent?.()?.navigate?.(returnToTab);
               else navigation?.goBack?.();
             }}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }}
             activeOpacity={0.8}
           >
             <CaretLeft size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
-          <TouchableOpacity style={s.addBtn} onPress={() => { setEditContact(null); setShowModal(true); }} activeOpacity={0.85}>
+          <TouchableOpacity style={s.addBtn} onPress={() => { setEditContact(null); setShowModal(true); }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} activeOpacity={0.85}>
             <Plus size={18} color="#FFFFFF" weight="bold" />
           </TouchableOpacity>
         </View>
-        <View style={s.headerCenter}>
-          <Text style={s.headerTitle}>My Contacts</Text>
-          <Text style={s.headerSub}>Hotel, guide, driver & travel companions</Text>
+        <View style={s.headerCenter} pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>My Contacts</Text>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>Hotel, guide, driver & travel companions</Text>
         </View>
       </View>
 
@@ -518,13 +525,13 @@ export default function MyContactsScreen({ navigation, route }) {
 
 const s = StyleSheet.create({
   safe:        { flex:1, backgroundColor:PAGE_BG },
-  header:      { backgroundColor:SAGE, minHeight:160, position:"relative", overflow:"hidden", paddingHorizontal:20, paddingBottom:16 },
+  header:      { backgroundColor:SAGE, position:"relative", overflow:"hidden", paddingHorizontal:16, paddingBottom:10 },
   headerTopRow:{ flexDirection:"row", alignItems:"center", justifyContent:"space-between" },
-  backBtn:     { width:36, height:36, borderRadius:18, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
-  headerCenter:{ alignItems:"center", marginTop:16 },
-  headerTitle: { fontFamily:SERIF, fontSize:38, color:CARD_BG },
-  headerSub:   { fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:1 },
-  addBtn:      { width:36, height:36, borderRadius:18, backgroundColor:"rgba(255,255,255,0.16)", alignItems:"center", justifyContent:"center" },
+  backBtn:     { width:28, height:28, borderRadius:14, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
+  headerCenter:{ alignItems:"center", marginTop:-10 },
+  headerTitle: { fontFamily:SERIF, fontSize:38, color:CARD_BG, lineHeight:40 },
+  headerSub:   { fontSize:14, color:"#FDFAF4", marginTop:2, lineHeight:17, opacity:0.82 },
+  addBtn:      { width:28, height:28, borderRadius:14, backgroundColor:"rgba(255,255,255,0.16)", alignItems:"center", justifyContent:"center" },
 
   scroll:      { paddingHorizontal:20, paddingTop:8 },
 

@@ -22,7 +22,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  TextInput, StyleSheet, ActivityIndicator, Alert, Dimensions,
+  TextInput, StyleSheet, ActivityIndicator, Alert, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import HeaderPatternBg from "../HeaderPatternBg";
@@ -111,6 +111,12 @@ const cr = StyleSheet.create({
 // ── Main screen ───────────────────────────────────────────────────────────────
 export default function ConnectionsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   // mode: "manage" (view/add connections) | "pick" (select for group)
   const mode      = route?.params?.mode ?? "manage";
   const groupName = route?.params?.groupName;
@@ -179,9 +185,9 @@ export default function ConnectionsScreen({ navigation, route }) {
   return (
     <View style={s.root}>
       {/* ── Sage Ornate Header ── */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.backBtn}
             onPress={() => {
@@ -195,9 +201,9 @@ export default function ConnectionsScreen({ navigation, route }) {
             <CaretLeft size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
         </View>
-        <View style={s.headerCenter}>
-          <Text style={s.headerTitle}>{mode === "pick" ? `Add to ${groupName}` : "Connections"}</Text>
-          <Text style={s.headerSub}>
+        <View style={s.headerCenter} pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>{mode === "pick" ? `Add to ${groupName}` : "Connections"}</Text>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>
             {mode === "pick" ? "Choose someone to add" : "People you've connected with on Safar"}
           </Text>
         </View>
@@ -295,12 +301,12 @@ export default function ConnectionsScreen({ navigation, route }) {
 const s = StyleSheet.create({
   root: { flex:1, backgroundColor:PAGE_BG },
 
-  header:      { backgroundColor:SAGE, minHeight:150, position:"relative", overflow:"hidden", paddingHorizontal:20, paddingBottom:16 },
+  header:      { backgroundColor:SAGE, position:"relative", overflow:"hidden", paddingHorizontal:16, paddingBottom:10 },
   headerTopRow:{ flexDirection:"row", alignItems:"center" },
-  backBtn:     { width:36, height:36, borderRadius:18, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
-  headerCenter:{ alignItems:"center", marginTop:14 },
-  headerTitle: { fontFamily:SERIF, fontSize:32, color:CARD_BG, textAlign:"center" },
-  headerSub:   { fontSize:13, color:"rgba(255,255,255,0.75)", marginTop:2, textAlign:"center" },
+  backBtn:     { width:28, height:28, borderRadius:14, backgroundColor:CARD_BG, borderWidth:1, borderColor:"#D4D0CA", alignItems:"center", justifyContent:"center" },
+  headerCenter:{ alignItems:"center", marginTop:-10 },
+  headerTitle: { fontFamily:SERIF, fontSize:32, color:CARD_BG, textAlign:"center", lineHeight:40 },
+  headerSub:   { fontSize:14, color:"#FDFAF4", marginTop:2, textAlign:"center", lineHeight:17, opacity:0.82 },
 
   searchWrap:   { paddingHorizontal:20, paddingTop:16, paddingBottom:8 },
   searchBar:    { flexDirection:"row", alignItems:"center", gap:10, backgroundColor:CARD_BG, borderRadius:14, borderWidth:1, borderColor:BORDER, paddingHorizontal:14, paddingVertical:11, shadowColor:"#2A1F0E", shadowOffset:{width:0,height:2}, shadowOpacity:0.08, shadowRadius:8, elevation:3 },

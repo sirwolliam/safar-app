@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  TextInput, StyleSheet, Modal, KeyboardAvoidingView, Platform, Alert, Dimensions,
+  TextInput, StyleSheet, Modal, KeyboardAvoidingView, Platform, Alert, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -221,6 +221,12 @@ export default function NotesScreen({ navigation, route }) {
   const s = useMemo(() => createStyles(colors), [colors]);
   const SW = Dimensions.get("window").width;
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
 
   const [notes, setNotes] = useState([
     {
@@ -318,9 +324,9 @@ export default function NotesScreen({ navigation, route }) {
   return (
     <View style={s.safe}>
       {/* ── Header ── */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 12 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.backBtn}
             onPress={() => {
@@ -331,22 +337,23 @@ export default function NotesScreen({ navigation, route }) {
                 navigation?.goBack?.();
               }
             }}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }}
             activeOpacity={0.8}
           >
-            <CaretLeft size={20} color={colors.text} weight="bold" />
+            <CaretLeft size={18} color={colors.text} weight="bold" />
           </TouchableOpacity>
-          <TouchableOpacity style={s.addPill} onPress={() => { setEditing(null); setShowModal(true); }} activeOpacity={0.85}>
+          <TouchableOpacity style={s.addPill} onPress={() => { setEditing(null); setShowModal(true); }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} activeOpacity={0.85}>
             <Plus size={16} color="#1A1410" weight="bold" />
             <Text style={s.addPillText}>Add note</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={s.headerCenter}>
+        <View style={s.headerCenter} pointerEvents="none">
           <View style={s.headerTitleRow}>
-            <NotePencil size={20} color="#C8A96A" weight="regular" />
-            <Text style={s.headerTitle}>Notes</Text>
+            <NotePencil size={18} color="#C8A96A" weight="regular" />
+            <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Notes</Text>
           </View>
-          <Text style={s.headerSub}>{"Record or journal your intentions, reflections, and reminders."}</Text>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>{"Record or journal your intentions, reflections, and reminders."}</Text>
         </View>
       </View>
 
@@ -520,11 +527,10 @@ const createStyles = (colors) => StyleSheet.create({
 
   header: {
     backgroundColor: "#4A5C48",
-    minHeight: 160,
     position: "relative",
     overflow: "hidden",
     paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingBottom: 10,
   },
   headerTopRow: {
     flexDirection: "row",
@@ -532,16 +538,16 @@ const createStyles = (colors) => StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: colors.card,
     alignItems: "center",
     justifyContent: "center",
   },
   headerCenter: {
     alignItems: "center",
-    marginTop: 16,
+    marginTop: -10,
   },
   headerTitleRow: {
     flexDirection: "row",
@@ -551,16 +557,19 @@ const createStyles = (colors) => StyleSheet.create({
   headerTitle: {
     fontFamily: "SourceSerif4-Regular",
     fontSize: 38,
+    lineHeight: 40,
     color: "#FDFAF4",
     fontWeight: "400",
   },
   headerSub: {
-    fontSize: 15,
+    fontSize: 14,
+    lineHeight: 17,
     color: "#FDFAF4",
+    opacity: 0.82,
     marginTop: 2,
     textAlign: "center",
   },
-  addPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FDFAF4", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 8 },
+  addPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FDFAF4", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 0, height: 28 },
   addPillText: { fontSize: 14, fontWeight: "600", color: "#1A1410" },
 
   controlBar: {

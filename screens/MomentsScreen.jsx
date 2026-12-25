@@ -7,7 +7,7 @@
  * No && in style arrays — ternaries only.
  */
 import React, { useState, useCallback } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { CaretLeft, ImageSquare } from "phosphor-react-native";
@@ -30,6 +30,12 @@ const THUMB_W = (SW - 20 * 2 - 14) / 2;
 
 export default function MomentsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [tab, setTab] = useState("photo"); // "photo" | "prayer"
   const [savedMoments, setSavedMoments] = useState([]);
 
@@ -45,16 +51,16 @@ export default function MomentsScreen({ navigation, route }) {
 
   return (
     <View style={s.root}>
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
-          <TouchableOpacity style={s.backBtn} onPress={() => { const returnToTab = route?.params?.returnToTab; if (returnToTab) { navigation?.getParent?.()?.navigate?.(returnToTab); } else { navigation?.goBack?.(); } }} activeOpacity={0.8}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
+          <TouchableOpacity style={s.backBtn} onPress={() => { const returnToTab = route?.params?.returnToTab; if (returnToTab) { navigation?.getParent?.()?.navigate?.(returnToTab); } else { navigation?.goBack?.(); } }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }} activeOpacity={0.8}>
             <CaretLeft size={18} color="#1A1712" weight="bold" />
           </TouchableOpacity>
         </View>
-        <View style={s.headerCenter}>
-          <Text style={s.headerTitle}>Moments</Text>
-          <Text style={s.headerSub}>Share beautiful moments with loved ones</Text>
+        <View style={s.headerCenter} pointerEvents="none">
+          <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Moments</Text>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>Share beautiful moments with loved ones</Text>
         </View>
       </View>
 
@@ -117,12 +123,12 @@ export default function MomentsScreen({ navigation, route }) {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: PAGE_BG },
 
-  header:       { backgroundColor: SAGE, minHeight: 150, position: "relative", overflow: "hidden", paddingHorizontal: 20, paddingBottom: 16 },
+  header:       { backgroundColor: SAGE, position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
   headerTopRow: { flexDirection: "row", alignItems: "center" },
-  backBtn:      { width: 36, height: 36, borderRadius: 18, backgroundColor: CARD_BG, borderWidth: 1, borderColor: "#D4D0CA", alignItems: "center", justifyContent: "center" },
-  headerCenter: { alignItems: "center", marginTop: 14 },
-  headerTitle:  { fontFamily: SERIF, fontSize: 34, color: CARD_BG, textAlign: "center" },
-  headerSub:    { fontSize: 13, color: "rgba(255,255,255,0.75)", marginTop: 2, textAlign: "center" },
+  backBtn:      { width: 28, height: 28, borderRadius: 14, backgroundColor: CARD_BG, borderWidth: 1, borderColor: "#D4D0CA", alignItems: "center", justifyContent: "center" },
+  headerCenter: { alignItems: "center", marginTop: -10 },
+  headerTitle:  { fontFamily: SERIF, fontSize: 34, color: CARD_BG, textAlign: "center", lineHeight: 40 },
+  headerSub:    { fontSize: 14, color: "#FDFAF4", marginTop: 2, textAlign: "center", lineHeight: 17, opacity: 0.82 },
 
   tabRow:  { flexDirection: "row", gap: 8, backgroundColor: PAGE_BG, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   tab:     { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 20, backgroundColor: CARD_BG, borderWidth: 1, borderColor: BORDER },

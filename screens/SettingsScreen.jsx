@@ -5,7 +5,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import {
   SafeAreaView, View, Text, Image, ScrollView, TouchableOpacity,
-  TextInput, StyleSheet, Switch, Alert, Modal, StatusBar, Dimensions,
+  TextInput, StyleSheet, Switch, Alert, Modal, StatusBar, Dimensions, useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { colors, spacing, radius, shadows, typography } from "../theme";
@@ -123,6 +123,12 @@ const sr = StyleSheet.create({
 export default function SettingsScreen({ navigation }) {
   const { colors, largeText, highContrast, reduceMotion, toggle } = useAccessibility();
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const s = useMemo(() => createStyles(colors), [colors]);
 
   const [showAbout, setShowAbout] = useState(false);
@@ -275,20 +281,22 @@ export default function SettingsScreen({ navigation }) {
   return (
     <View style={s.safe}>
       <StatusBar barStyle="light-content" />
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 8 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.chipBtn}
             onPress={() => navigation?.goBack?.()}
             hitSlop={{ top:12, bottom:12, left:12, right:24 }}
             activeOpacity={0.8}
           >
-            <CaretLeft size={20} color="#1A1410" weight="bold" />
+            <CaretLeft size={18} color="#1A1410" weight="bold" />
           </TouchableOpacity>
-          <View style={{ width: 36 }} />
+          <View style={{ width: 28 }} />
         </View>
-        <Text style={s.pageTitle}>Settings</Text>
+        <View pointerEvents="none">
+          <Text style={s.pageTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Settings</Text>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -644,10 +652,10 @@ const es = StyleSheet.create({
 
 const createStyles = (colors) => StyleSheet.create({
   safe:   { flex:1, backgroundColor:"#E8DDD0" },
-  header:       { position: "relative", overflow: "hidden", minHeight: 140, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: "#4A5C48" },
+  header:       { position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10, backgroundColor: "#4A5C48" },
   headerTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 2 },
-  chipBtn:      { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
-  pageTitle:    { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: 8, position: "relative", zIndex: 2 },
+  chipBtn:      { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
+  pageTitle:    { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: -10, position: "relative", zIndex: 2, lineHeight: 40 },
   scroll:       { paddingHorizontal:20, paddingTop:16 },
   sectionLabel: { fontSize:10, fontWeight:"700", letterSpacing:1.5, color:"#3A3530", marginBottom:8, marginTop:16 },
   card:         { backgroundColor:colors.card, borderRadius:radius.lg, borderWidth:1, borderColor:"#C8BFB2", overflow:"hidden", ...shadows.card, marginBottom:4 },

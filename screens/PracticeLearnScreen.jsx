@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  TextInput, StyleSheet, Alert, Dimensions,
+  TextInput, StyleSheet, Alert, Dimensions, useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAccessibility } from "../AccessibilityContext";
@@ -60,6 +60,12 @@ export default function PracticeLearnScreen({ navigation }) {
   const s = useMemo(() => createStyles(colors), [colors]);
   const SW = Dimensions.get("window").width;
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
 
   const [queue,       setQueue]       = useState([]);
   const [practiceIds, setPracticeIds] = useState(new Set());
@@ -165,23 +171,24 @@ export default function PracticeLearnScreen({ navigation }) {
     <View style={s.safe}>
 
       {/* ── Header ── */}
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 10 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity
             style={s.backBtn}
             onPress={() => navigation?.goBack?.()}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }}
             activeOpacity={0.8}
           >
-            <CaretLeft size={20} color={colors.text} weight="bold" />
+            <CaretLeft size={18} color={colors.text} weight="bold" />
           </TouchableOpacity>
         </View>
-        <View style={s.headerCenter}>
+        <View style={s.headerCenter} pointerEvents="none">
           <View style={s.headerTitleRow}>
-            <ListChecks size={20} color="#C8A96A" weight="regular" />
-            <Text style={s.headerTitle}>Practice</Text>
+            <ListChecks size={18} color="#C8A96A" weight="regular" />
+            <Text style={s.headerTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>Practice</Text>
           </View>
-          <Text style={s.headerSub}>
+          <Text style={s.headerSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>
             Build your practice queue and start learning
           </Text>
         </View>
@@ -439,13 +446,13 @@ const createStyles = (colors) => StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
 
   // Header
-  header:         { backgroundColor: "#EDE6D8", minHeight: 170, position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 12 },
+  header:         { backgroundColor: "#EDE6D8", position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10 },
   headerTopRow:   { flexDirection: "row", alignItems: "center" },
-  backBtn:        { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#DDD5C0", alignItems: "center", justifyContent: "center" },
-  headerCenter:   { alignItems: "center", marginTop: 16 },
+  backBtn:        { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", borderWidth: 1, borderColor: "#DDD5C0", alignItems: "center", justifyContent: "center" },
+  headerCenter:   { alignItems: "center", marginTop: -10 },
   headerTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerTitle:    { fontFamily: SERIF, fontSize: 38, color: "#1C1A14", fontWeight: "400" },
-  headerSub:      { fontSize: 12, color: "#5C534A", marginTop: 2, textAlign: "center" },
+  headerTitle:    { fontFamily: SERIF, fontSize: 38, color: "#1C1A14", fontWeight: "400", lineHeight: 40 },
+  headerSub:      { fontSize: 14, color: "#5C534A", marginTop: 2, textAlign: "center", lineHeight: 17, opacity: 0.82 },
 
   // Section tabs — full-width hub style
   tabBar:        { flexDirection: "row", backgroundColor: "#FDFAF4", paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#DDD5C8", gap: 4 },

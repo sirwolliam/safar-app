@@ -8,7 +8,7 @@ import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, Modal, TextInput, KeyboardAvoidingView,
   Platform, Animated, Linking, Alert,
-  Dimensions, StatusBar, Switch,
+  Dimensions, useWindowDimensions, StatusBar, Switch,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -369,6 +369,12 @@ const grid = StyleSheet.create({
 // ── Main screen ──────────────────────────────────────────────────────────────
 export default function MyBoardScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+
+  // Header geometry — identical on every screen. See Safar TDD.
+  const hTitleLH = 40 * Math.min(fontScale, 1.3);
+  const hSubLH   = 17 * Math.min(fontScale, 1.6);
+  const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [cards, setCards] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editCard, setEditCard] = useState(null);
@@ -445,19 +451,21 @@ export default function MyBoardScreen({ navigation, route }) {
   return (
     <View style={s.root}>
       <StatusBar barStyle="light-content" />
-      <View style={s.header}>
+      <View style={[s.header, { height: headerH }]}>
         <HeaderPatternBg width={SW} />
-        <View style={[s.headerTopRow, { paddingTop: insets.top + 8 }]}>
+        <View style={[s.headerTopRow, { paddingTop: insets.top + 2, height: insets.top + 30 }]}>
           <TouchableOpacity style={s.chipBtn} onPress={() => {
             const rt = route?.params?.returnToTab;
             if (rt) { navigation?.getParent?.()?.navigate?.(rt); } else { navigation?.goBack?.(); }
-          }} activeOpacity={0.8}><CaretLeft size={20} color="#1A1410" weight="bold" /></TouchableOpacity>
-          <TouchableOpacity style={s.addPill} onPress={openAdd} activeOpacity={0.85}>
+          }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 24 }} activeOpacity={0.8}><CaretLeft size={18} color="#1A1410" weight="bold" /></TouchableOpacity>
+          <TouchableOpacity style={s.addPill} onPress={openAdd} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} activeOpacity={0.85}>
             <Plus size={16} color="#1A1410" weight="bold" /><Text style={s.addPillTxt}>Add</Text>
           </TouchableOpacity>
         </View>
-        <Text style={s.pageTitle}>My Favorites</Text>
-        <Text style={s.pageSub}>Pin what matters. Find it instantly.</Text>
+        <View pointerEvents="none">
+          <Text style={s.pageTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>My Favorites</Text>
+        </View>
+        <Text style={s.pageSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>Pin what matters. Find it instantly.</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
@@ -500,13 +508,13 @@ export default function MyBoardScreen({ navigation, route }) {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F5F0E8" },
-  header:       { position: "relative", overflow: "hidden", minHeight: 170, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: "#4A5C48" },
+  header:       { position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 10, backgroundColor: "#4A5C48" },
   headerTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 2 },
-  chipBtn:      { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
-  addPill:      { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FDFAF4", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 8 },
+  chipBtn:      { width: 28, height: 28, borderRadius: 14, backgroundColor: "#FDFAF4", alignItems: "center", justifyContent: "center" },
+  addPill:      { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FDFAF4", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 0, height: 28 },
   addPillTxt:   { fontSize: 14, fontWeight: "600", color: "#1A1410" },
-  pageTitle:    { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: 8, position: "relative", zIndex: 2 },
-  pageSub:      { fontSize: 15, color: "#FDFAF4", textAlign: "center", marginTop: 4, position: "relative", zIndex: 2 },
+  pageTitle:    { fontFamily: SERIF, fontSize: 38, color: "#FDFAF4", textAlign: "center", marginTop: -10, position: "relative", zIndex: 2, lineHeight: 40 },
+  pageSub:      { fontSize: 14, color: "#FDFAF4", textAlign: "center", marginTop: 2, position: "relative", zIndex: 2, lineHeight: 17, opacity: 0.82 },
   scroll:       { paddingTop: 16 },
   emptyFilter:    { alignItems: "center", paddingVertical: 32 },
   emptyFilterTxt: { fontSize: 15, color: "#8A7D6A" },

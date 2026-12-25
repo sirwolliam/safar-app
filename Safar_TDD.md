@@ -230,6 +230,15 @@ Both journey and continuation cards use `cardCornerBtn`: position absolute, top 
   3. One emphasized hero card (Plan only: SafarAssist). ONE hero per hub — promoting two dilutes both.
   4. Uniform list rows — tinted icon square + title + sub + chevron.
 
+### Ornate header geometry (agreed 2026-12-25)
+Identical height on 14 screens: SacredPlaces, PrayerTimes, Calendar, Qibla, Groups, OfficialResources, Notes, Settings, Currency, MyContacts, MyBoard, Moments, Connections, PracticeLearn. Other `HeaderPatternBg` screens are not on this spec yet.
+- **Height is explicit, never `minHeight`:** `headerH = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2)`, with `hTitleLH = 40 * Math.min(fontScale, 1.3)` and `hSubLH = 17 * Math.min(fontScale, 1.6)` (`fontScale` from `useWindowDimensions`). `insets.top + 89` at default text size. Screens without a subtitle (Calendar, Settings, Currency) keep the subtitle term.
+- `hTitleLH` / `hSubLH` only feed `headerH`. Never pass them to a `Text`: RN already scales `lineHeight`. The 1.3 / 1.6 caps must match each Text's `maxFontSizeMultiplier`.
+- **Top row:** inline `{ paddingTop: insets.top + 2, height: insets.top + 30 }`. RN `height` includes padding, so a plain `height: 28` would pull the title up over the buttons.
+- **Title:** `lineHeight: 40` whatever the fontSize (32 / 34 / 38), `marginTop: -10` (on `headerCenter` where there is one), one line. The title's container has `pointerEvents="none"`, because the -10 overlap would otherwise swallow taps on the lower part of the buttons. It must be a `View`: Android `Text` ignores `pointerEvents`.
+- **Subtitle:** 14px, `lineHeight: 17`, `marginTop: 2`, solid `#FDFAF4` at `opacity: 0.82` (5.29:1 on `#4A5C48`), one line. PracticeLearn stays cream `#EDE6D8` with a `#5C534A` subtitle.
+- **Buttons:** 28px round (pills 28 high), 18px icons, `hitSlop` 12 on every side (24 on the right of back buttons).
+
 ---
 
 ## 7a. Pillar hubs as built — PlanMainScreen, LearnMainScreen, PracticeMainScreen, ConnectMainScreen
