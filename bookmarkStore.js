@@ -303,6 +303,24 @@ export async function toggleMediaBookmark(id, extraFields = {}) {
   return toggleBookmarkCard("media", id, { sourceTitle: extraFields.sourceTitle || id, ...extraFields });
 }
 
+// ── Lesson bookmark exports ──────────────────────────────────────────────────
+// extraFields: sourceTitle, and sourceGuide ("umrah" or "hajj"). The cover and
+// reading progress are looked up by sourceId when the card renders, not stored.
+
+export async function getLessonBookmarks() {
+  const board = await readBoard();
+  return board.filter(c => c.type === "bookmark" && c.sourceType === "lesson");
+}
+
+export async function isLessonBookmarked(id) {
+  return isBookmarkedOnBoard("lesson", id);
+}
+
+export async function setLessonBookmarked(id, value, extraFields = {}) {
+  if (value) return addBookmarkCard("lesson", id, { sourceTitle: id, ...extraFields });
+  return removeBookmarkCard("lesson", id);
+}
+
 // ── Board CRUD exports (used by MyBoardScreen) ───────────────────────────────
 
 export async function getBoardCards() {

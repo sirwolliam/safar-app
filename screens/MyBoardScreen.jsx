@@ -17,7 +17,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   CaretLeft, Plus, Star,
   NotePencil, ListChecks, HandsPraying, LinkSimple,
-  VideoCamera, Headphones,
+  VideoCamera, Headphones, BookOpen,
   Sparkle, Trash, PencilSimple, Check, AddressBook,
   SquaresFour, Rows,
 } from "phosphor-react-native";
@@ -29,6 +29,8 @@ import {
 import { showToast } from "../Toast";
 import { getDuaById } from "../dua-content";
 import { getMediaById } from "../media-content";
+import { LESSONS } from "../content/lessons";
+import { getAllLessonProgress } from "../lessonProgressStore";
 import { makeId } from "../checklistStore";
 
 const SERIF = "SourceSerif4-Regular";
@@ -37,6 +39,7 @@ const { width: SW } = Dimensions.get("window");
 const CATEGORIES = [
   { key: "all",       label: "All",        color: "#8A7D6A", Icon: null },
   { key: "dua",       label: "Duas",       color: "#C8A96A", Icon: HandsPraying },
+  { key: "lesson",    label: "Lessons",    color: "#1F7A7A", Icon: BookOpen },
   { key: "contact",   label: "Contacts",   color: "#584260", Icon: AddressBook },
   { key: "note",      label: "Notes",      color: "#66572E", Icon: NotePencil },
   { key: "checklist", label: "Checklists", color: "#4A5C48", Icon: ListChecks },
@@ -56,6 +59,7 @@ const ADD_TYPES = [
 function getCardCategory(card) {
   if (card.type === "bookmark" && card.sourceType === "dua") return "dua";
   if (card.type === "bookmark" && card.sourceType === "contact") return "contact";
+  if (card.type === "bookmark" && card.sourceType === "lesson") return "lesson";
   if (card.type === "bookmark" && card.sourceType === "media") {
     if (card.sourceCategory === "video") return "video";
     if (card.sourceCategory === "podcast") return "podcast";
@@ -89,8 +93,23 @@ function MediaThumb({ sourceId }) {
   return null;
 }
 
+// ── Saved lesson details, looked up by id so they are never out of date ──
+const GUIDE_LABELS = { umrah: "Umrah", hajj: "Hajj" };
+
+function LessonThumb({ sourceId }) {
+  const image = LESSONS[sourceId]?.blocks[0]?.image;
+  return image ? <Image source={image} style={cf.thumb} resizeMode="cover" /> : null;
+}
+
+function lessonProgressText(sourceId, lessonProgress) {
+  const reached = lessonProgress[sourceId];
+  const total = LESSONS[sourceId]?.blocks.length || reached?.total;
+  if (!reached || !total) return "Not started";
+  return "Page " + Math.min(reached.furthestIndex + 1, total) + " of " + total;
+}
+
 // ── Card face ────────────────────────────────────────────────────────────────
-function CardFace({ card, onToggle, onRemove, onTap }) {
+function CardFace({ card, lessonProgress, onToggle, onRemove, onTap }) {
   const cat = getCatConfig(card);
   const header = (
     <View style={cf.header}>
@@ -144,6 +163,12 @@ function CardFace({ card, onToggle, onRemove, onTap }) {
     {card.sourceRole ? <Text style={cf.cardBody} numberOfLines={1}>{card.sourceRole}</Text> : null}
     {card.sourcePhone ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourcePhone}</Text> : null}</>
   );
+  if (card.type === "bookmark" && card.sourceType === "lesson") return wrap(
+    <><LessonThumb sourceId={card.sourceId} />
+    {card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
+    {GUIDE_LABELS[card.sourceGuide] ? <Text style={cf.cardBody} numberOfLines={1}>{GUIDE_LABELS[card.sourceGuide]}</Text> : null}
+    <Text style={cf.lessonProgress} numberOfLines={1}>{lessonProgressText(card.sourceId, lessonProgress)}</Text></>
+  );
   if (card.type === "bookmark") return wrap(
     <>{card.sourceType === "media" ? <MediaThumb sourceId={card.sourceId} /> : null}
     {card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
@@ -174,15 +199,19 @@ const cf = StyleSheet.create({
   arabic:       { fontSize: 26, color: "#1A1410", textAlign: "right", lineHeight: 44, marginBottom: 4 },
   translation:  { fontSize: 15, color: "#5C534A", lineHeight: 22, fontStyle: "italic" },
   linkUrl:      { fontSize: 14, color: "#445870", marginTop: 3 },
+  lessonProgress: { fontSize: 14, color: "#1F7A7A", marginTop: 3 },
   typeIcon:     { marginRight: 2 },
   thumb:        { width: "100%", height: 184, borderRadius: 12, marginBottom: 12, backgroundColor: "#EDE4D4" },
 });
 
 // ── Compact row (list view) ──────────────────────────────────────────────────
-function CardRow({ card, onRemove, onTap }) {
+function CardRow({ card, lessonProgress, onRemove, onTap }) {
   const cat = getCatConfig(card);
   const title = card.title || card.sourceTitle || card.text || card.url || cat.label;
-  const sub = card.sourceTranslation || card.text || card.sourceRole || card.url || card.sourceUrl || "";
+  const lessonSub = card.sourceType === "lesson"
+    ? [GUIDE_LABELS[card.sourceGuide], lessonProgressText(card.sourceId, lessonProgress)].filter(Boolean).join(" \u00B7 ")
+    : "";
+  const sub = lessonSub || card.sourceTranslation || card.text || card.sourceRole || card.url || card.sourceUrl || "";
   return (
     <TouchableOpacity
       style={cr.row}
@@ -364,14 +393,14 @@ const am = StyleSheet.create({
 });
 
 // ── Single-column list ───────────────────────────────────────────────────────
-function CardList({ cards, onToggle, onRemove, onTap, compact }) {
+function CardList({ cards, lessonProgress, onToggle, onRemove, onTap, compact }) {
   return (
     <View style={list.wrap}>
       {cards.map(card => (
         <View key={card.id} style={compact === true ? list.itemCompact : list.item}>
           {compact === true
-            ? <CardRow card={card} onRemove={onRemove} onTap={onTap} />
-            : <CardFace card={card} onToggle={onToggle} onRemove={onRemove} onTap={onTap} />}
+            ? <CardRow card={card} lessonProgress={lessonProgress} onRemove={onRemove} onTap={onTap} />
+            : <CardFace card={card} lessonProgress={lessonProgress} onToggle={onToggle} onRemove={onRemove} onTap={onTap} />}
         </View>
       ))}
     </View>
@@ -393,16 +422,22 @@ export default function MyBoardScreen({ navigation, route }) {
   const hSubLH   = 17 * Math.min(fontScale, 1.6);
   const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [cards, setCards] = useState([]);
+  const [lessonProgress, setLessonProgress] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [editCard, setEditCard] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [viewMode, setViewMode] = useState("cards");
 
-  // On focus, so favorites added or removed on other screens show here.
+  // On focus, so favorites added or removed on other screens, and lesson pages
+  // read since, show here.
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      getBoardCards().then(list => { if (!cancelled) setCards(list); }).catch(() => {});
+      Promise.all([getBoardCards(), getAllLessonProgress()]).then(([list, progress]) => {
+        if (cancelled) return;
+        setLessonProgress(progress);
+        setCards(list);
+      }).catch(() => {});
       return () => { cancelled = true; };
     }, [])
   );
@@ -473,6 +508,11 @@ export default function MyBoardScreen({ navigation, route }) {
       const dua = getDuaById(card.sourceId);
       if (dua) { navigation?.navigate?.("DuaDetail", { dua, allDuas: [dua], currentIndex: 0 }); return; }
     }
+    // Opens at the first page, as the lesson list does.
+    if (card.type === "bookmark" && card.sourceType === "lesson" && LESSONS[card.sourceId]) {
+      navigation?.getParent?.()?.navigate?.("Learn", { screen: "LessonFlow", initial: false, params: { lessonId: card.sourceId } });
+      return;
+    }
     if (card.type === "bookmark" && card.sourceType === "media" && card.sourceUrl) { Linking.openURL(card.sourceUrl); return; }
     if (card.type === "link" && card.url) { Linking.openURL(card.url); return; }
     openEdit(card);
@@ -533,7 +573,7 @@ export default function MyBoardScreen({ navigation, route }) {
               </View>
             </View>
             {sorted.length > 0 ? (
-              <CardList cards={sorted} onToggle={toggleItem} onRemove={removeCard} onTap={handleTap} compact={viewMode === "list"} />
+              <CardList cards={sorted} lessonProgress={lessonProgress} onToggle={toggleItem} onRemove={removeCard} onTap={handleTap} compact={viewMode === "list"} />
             ) : (
               <View style={s.emptyFilter}><Text style={s.emptyFilterTxt}>{"No " + (CAT_MAP[activeFilter]?.label?.toLowerCase() || "items") + " in your favorites yet."}</Text></View>
             )}

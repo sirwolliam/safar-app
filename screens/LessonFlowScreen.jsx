@@ -7,7 +7,8 @@
  * not circular badges. QaCardListBlock's intro (if present) renders as
  * its own card, matching the Q&A cards below it.
  */
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View, Text, StyleSheet, TouchableOpacity, FlatList,
   Dimensions, Image, ImageBackground, ScrollView, Linking,
@@ -16,10 +17,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Defs, LinearGradient, Stop, Mask, Rect, Polygon } from "react-native-svg";
 import { PATTERN_PATH } from "./headerPatternPath";
 import {
-  CaretRight, BookmarkSimple, Clock, Question, MoonStars, BookOpen, Heart, Star, ListChecks, Sparkle, HandsPraying, NotePencil, PlayCircle,
+  CaretRight, Clock, Question, MoonStars, BookOpen, Heart, Star, ListChecks, Sparkle, HandsPraying, NotePencil, PlayCircle,
 } from "phosphor-react-native";
 import { LESSONS } from "../content/lessons";
 import { updateLessonProgress } from "../lessonProgressStore";
+import { getLessonBookmarks, isLessonBookmarked, setLessonBookmarked, restoreBoardCard } from "../bookmarkStore";
+import { showToast } from "../Toast";
 
 const SERIF = "SourceSerif4-Regular";
 const { width: SW, height: SH } = Dimensions.get("window");
@@ -142,16 +145,22 @@ function SmallIcon({ name }) {
   );
 }
 
-function CoverBlock({ block, navigation, insets, guide }) {
+function FavoriteButton({ favorite, onPress, color }) {
+  return (
+    <TouchableOpacity style={bs.coverIconBtn} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} activeOpacity={0.8}>
+      <Star size={18} color={favorite ? GOLD : color} weight={favorite ? "fill" : "regular"} />
+    </TouchableOpacity>
+  );
+}
+
+function CoverBlock({ block, navigation, insets, guide, favorite, onToggleFavorite }) {
   const content = (
     <>
       <View style={[bs.coverTopRow, { paddingTop: (insets?.top ?? 0) + 12 }]}>
         <TouchableOpacity style={bs.coverIconBtn} onPress={() => navigation?.navigate?.("LessonList", { guide })} activeOpacity={0.8}>
           <IconBack color={block.image ? "#FFFFFF" : MID_TEXT} size={20} />
         </TouchableOpacity>
-        <TouchableOpacity style={bs.coverIconBtn} activeOpacity={0.8}>
-          <BookmarkSimple size={18} color={block.image ? "#FFFFFF" : MID_TEXT} weight="regular" />
-        </TouchableOpacity>
+        <FavoriteButton favorite={favorite} onPress={onToggleFavorite} color={block.image ? "#FFFFFF" : MID_TEXT} />
       </View>
       <View style={bs.coverSpacer} />
       <View style={bs.coverBottom}>
@@ -406,7 +415,7 @@ function InsightBlock({ block }) {
   );
 }
 
-function ClosingBlock({ block, navigation, insets, guide }) {
+function ClosingBlock({ block, navigation, insets, guide, favorite, onToggleFavorite }) {
   return (
     <ImageBackground source={block.image} style={bs.coverWrap} resizeMode="cover">
       <CoverScrim width={SW} height={SH} />
@@ -414,9 +423,7 @@ function ClosingBlock({ block, navigation, insets, guide }) {
         <TouchableOpacity style={bs.coverIconBtn} onPress={() => navigation?.navigate?.("LessonList", { guide })} activeOpacity={0.8}>
           <IconBack color="#FFFFFF" size={20} />
         </TouchableOpacity>
-        <TouchableOpacity style={bs.coverIconBtn} activeOpacity={0.8}>
-          <BookmarkSimple size={18} color="#FFFFFF" weight="regular" />
-        </TouchableOpacity>
+        <FavoriteButton favorite={favorite} onPress={onToggleFavorite} color="#FFFFFF" />
       </View>
       <View style={bs.closingCenter}>
         <Text style={bs.closingQuote}>{block.quote}</Text>
@@ -462,14 +469,31 @@ const BLOCK_COMPONENTS = {
   moment: MomentBlock,
 };
 
-export default function LessonFlowScreen({ navigation, route }) {
+// Opening a second lesson while one is already open reuses this screen. The key
+// starts it fresh, so the new lesson can't inherit the old one's page or save
+// its progress under the old id.
+export default function LessonFlowScreen(props) {
+  return <LessonFlow key={props.route?.params?.lessonId} {...props} />;
+}
+
+function LessonFlow({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const lessonId = route?.params?.lessonId;
   const lesson = LESSONS[lessonId];
 
   const [current, setCurrent] = useState(0);
   const [headerH, setHeaderH] = useState(0);
+  const [favorite, setFavorite] = useState(false);
   const flatRef = useRef(null);
+
+  // On focus, so removing this lesson in My Favorites clears the star here.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      isLessonBookmarked(lessonId).then(on => { if (!cancelled) setFavorite(on); }).catch(() => {});
+      return () => { cancelled = true; };
+    }, [lessonId])
+  );
 
   if (!lesson) {
     return (
@@ -501,6 +525,27 @@ export default function LessonFlowScreen({ navigation, route }) {
       updateLessonProgress(lessonId, idx, total);
     }
   }).current;
+
+  const toggleFavorite = async () => {
+    if (favorite) {
+      setFavorite(false);
+      const card = (await getLessonBookmarks()).find(c => c.sourceId === lessonId);
+      await setLessonBookmarked(lessonId, false);
+      if (!card) return;
+      showToast("Removed from Favorites", {
+        duration: 5000,
+        actionLabel: "Undo",
+        onAction: () => { setFavorite(true); restoreBoardCard(card); },
+      });
+      return;
+    }
+    setFavorite(true);
+    await setLessonBookmarked(lessonId, true, { sourceTitle: lesson.title, sourceGuide: lesson.guide });
+    showToast("Added to Favorites", {
+      actionLabel: "View",
+      onAction: () => navigation?.getParent?.()?.navigate?.("Plan", { screen: "MyBoard", initial: false }),
+    });
+  };
 
   const continueLabel = isFirst ? "Begin Lesson" : "Continue";
   const onContinuePress = () => goTo(current + 1);
@@ -552,7 +597,7 @@ export default function LessonFlowScreen({ navigation, route }) {
           if (!BlockComponent) return <View style={{ width: SW }} />;
           return (
             <View style={{ width: SW }}>
-              <BlockComponent block={item} navigation={navigation} insets={insets} guide={lesson.guide} onStepBack={() => goTo(current - 1)} />
+              <BlockComponent block={item} navigation={navigation} insets={insets} guide={lesson.guide} favorite={favorite} onToggleFavorite={toggleFavorite} onStepBack={() => goTo(current - 1)} />
             </View>
           );
         }}
