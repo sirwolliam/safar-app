@@ -61,6 +61,7 @@ Three distinct user states drive feature prioritization:
 11. **Read before writing** — before making any edit, read the target file in full. Never write new code without understanding what already exists. Do not apply "quick fixes" that solve the immediate symptom but create future problems. If a proper fix requires restructuring, do it correctly.
 12. **No silent assumptions** — if a file, component, or screen is referenced but not confirmed to exist, check first. Never assume a file exists or contains specific code without reading it.
 13. **StyleSheet literal values only** — no `colors.`, `spacing()`, `radius()`, `typography.`, or `shadows.` token references inside `StyleSheet.create`. Hardcoded literal hex values only.
+14. **Calendar days go through `tripDate.js`.** Never pass a date-only string (`"2027-05-10"`) to `new Date()`, and never use `toISOString()` to work out today. Both are UTC, so they are a day out for part or all of the day anywhere away from Greenwich, including the whole US. Use `todayString`, `parseTripDate`, `daysUntilTrip`, `addDays` or `dayOfYear`. `toISOString()` is fine for timestamps such as `createdAt`. This rule exists because the bug was in the trip countdown (`91dfadc`), Home's upcoming events (`b74ef45`), and Dhikr history and the Worker (`165c190`).
 
 ---
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Dimensions,
   Modal,
   StatusBar,
+  AppState,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
@@ -384,6 +385,25 @@ export default function HomeScreen({ navigation }) {
 
   const displayName = userName || "Pilgrim";
 
+  // Coming back from the background doesn't count as a tab focus, so without this
+  // Home could show yesterday's countdown. Changing the count re-runs the focus
+  // loads below (only while Home is focused) and re-renders the date-based cards.
+  // Only a real return counts: iOS also reports "active" after Control Center or
+  // a notification banner. Known gap: no refresh if the day changes while on Home.
+  const [foregroundCount, setForegroundCount] = useState(0);
+  useEffect(() => {
+    let wasInBackground = false;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background") {
+        wasInBackground = true;
+      } else if (state === "active" && wasInBackground) {
+        wasInBackground = false;
+        setForegroundCount((n) => n + 1);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
   useFocusEffect(useCallback(() => {
     isBookmarkedOnBoard("dua", DAILY_DUA.id).then(setDuaPinned);
     const today = todayString();
@@ -397,7 +417,7 @@ export default function HomeScreen({ navigation }) {
         setEventsPage(0);
       } catch (_) {}
     }).catch(() => {});
-  }, []));
+  }, [foregroundCount]));
 
   // Load persisted state on every focus, so edits made elsewhere (Settings name,
   // trip details, last du'a) show up as soon as the user returns to Home.
@@ -439,7 +459,7 @@ export default function HomeScreen({ navigation }) {
       } catch (_) {}
     })();
     return () => { cancelled = true; };
-  }, []));
+  }, [foregroundCount]));
 
   // Prayer card: show saved times straight away, then refresh once per focus
   // (no request is made when the current and next month are already saved).
@@ -458,7 +478,7 @@ export default function HomeScreen({ navigation }) {
     setPrayerInfo({ status: today ? "ready" : "unavailable", city, today, next });
   }, []);
 
-  useFocusEffect(useCallback(() => { loadPrayer(); }, [loadPrayer]));
+  useFocusEffect(useCallback(() => { loadPrayer(); }, [loadPrayer, foregroundCount]));
 
   const dismissIntro = async () => {
     try { await AsyncStorage.setItem(INTRO_DISMISSED_KEY, "true"); } catch (_) {}
