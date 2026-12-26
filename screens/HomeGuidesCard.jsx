@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { dayOfYear } from "../tripDate";
 
 const SERIF = "SourceSerif4-Regular";
 
@@ -9,11 +10,6 @@ const HEADLINES = [
   "The journey begins.",
   "Bismillah — let's begin.",
 ];
-
-const now = new Date();
-const startOfYear = new Date(now.getFullYear(), 0, 1);
-const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-const HEADLINE = HEADLINES[dayOfYear % HEADLINES.length];
 
 // Duplicated from LearnMainScreen.jsx — kept independent so the two files can evolve separately.
 const GUIDES = [
@@ -34,12 +30,13 @@ const GUIDES = [
 // showHeadline=false hides the welcome headline + subhead (used below the journey hero on trip profiles).
 // journeyType="hajj" puts the Hajj Guide first; "umrah" or anything else keeps the default Umrah-first order.
 export default function HomeGuidesCard({ navigation, showHeadline = true, journeyType }) {
+  const headline = HEADLINES[(dayOfYear() - 1) % HEADLINES.length];
   const guides = journeyType === "hajj" ? [...GUIDES].reverse() : GUIDES;
   return (
     <View style={s.wrap}>
       {showHeadline ? (
         <View style={s.intro}>
-          <Text style={s.introHeadline}>{HEADLINE}</Text>
+          <Text style={s.introHeadline}>{headline}</Text>
           <Text style={s.introSubhead}>Explore the guides and start learning at your own pace. Everything you need is here.</Text>
         </View>
       ) : null}

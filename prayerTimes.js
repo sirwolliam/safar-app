@@ -3,10 +3,11 @@
  * Prayer times from the AlAdhan monthly calendar, cached on the device.
  * All "today" / "now" logic runs in the selected city's time zone, not the phone's.
  *
- * Pure helpers (cleanTime, cityNow, buildDays, selectPrayer, addDays) never touch
+ * Pure helpers (cleanTime, cityNow, buildDays, selectPrayer) never touch
  * AsyncStorage so they can be tested on their own.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { todayString, addDays } from "./tripDate";
 import { PRAYER_METHODS, PRAYER_SCHOOLS, PRAYER_METHOD_KEY, PRAYER_SCHOOL_KEY } from "./prayerSettings";
 
 export const DEFAULT_METHOD = 4;
@@ -43,7 +44,7 @@ function toMinutes(hhmm) {
 
 function deviceNow(now) {
   return {
-    dateStr: `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`,
+    dateStr: todayString(now),
     minutes: now.getHours() * 60 + now.getMinutes(),
     usedDeviceClock: true,
   };
@@ -68,13 +69,6 @@ export function cityNow(timeZone, now = new Date()) {
   } catch (_) {
     return deviceNow(now);
   }
-}
-
-// "YYYY-MM-DD" shifted by n days (calendar arithmetic, no time zone involved)
-export function addDays(dateStr, n) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + n));
-  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
 }
 
 function nextMonthKey(monthKey) {

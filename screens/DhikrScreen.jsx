@@ -27,6 +27,7 @@ import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Circle } from "react-native-svg";
 import { spacing, radius, shadows } from "../theme";
+import { todayString, addDays, parseTripDate } from "../tripDate";
 
 const { width: SW } = Dimensions.get("window");
 const BG      = "#0F2318";
@@ -90,29 +91,20 @@ const DHIKRS = [
 const CUSTOM_TEMPLATE = { id:"custom", arabic:"", translit:"", en:"Your custom dhikr", target:100, isCustom:true };
 
 // ── Analytics helpers ─────────────────────────────────────────────────────────
-const todayKey = () => new Date().toISOString().slice(0,10);
+const todayKey = () => todayString();
 
-const weekKeys = () => Array.from({length:7},(_,i)=>{
-  const d=new Date(); d.setDate(d.getDate()-(6-i)); return d.toISOString().slice(0,10);
-});
+const weekKeys = () => Array.from({length:7},(_,i)=>addDays(todayKey(),i-6));
 
-const monthKeys = () => Array.from({length:30},(_,i)=>{
-  const d=new Date(); d.setDate(d.getDate()-(29-i)); return d.toISOString().slice(0,10);
-});
+const monthKeys = () => Array.from({length:30},(_,i)=>addDays(todayKey(),i-29));
 
-const dayLabel = iso => {
-  const d=new Date(iso+"T12:00:00");
-  return ["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()];
-};
+const dayLabel = day => ["Su","Mo","Tu","We","Th","Fr","Sa"][parseTripDate(day).getDay()];
 
 const dayTotal = day => !day ? 0 : Object.values(day).reduce((s,v)=>s+v,0);
 
 const getStreak = analytics => {
-  let streak=0; const d=new Date();
-  while(true){
-    const k=d.toISOString().slice(0,10);
-    if(!analytics[k]||dayTotal(analytics[k])===0) break;
-    streak++; d.setDate(d.getDate()-1);
+  let streak=0; let k=todayKey();
+  while(analytics[k]&&dayTotal(analytics[k])>0){
+    streak++; k=addDays(k,-1);
   }
   return streak;
 };

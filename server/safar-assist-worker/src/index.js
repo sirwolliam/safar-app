@@ -45,7 +45,7 @@ Extract structured trip data from the booking text the user provides.
 
 Rules:
 - Use only what the text says. Use an empty string for any field that is not there, and an empty list if there are no checklist items. Never guess names, phone numbers or reference numbers.
-- Write dates as YYYY-MM-DD and times as 24-hour HH:MM. If a date has no year, use the next time that date occurs after today's date.
+- Write dates as YYYY-MM-DD and times as 24-hour HH:MM. If a date has no year, use the next time that date occurs, counting today.
 - If there is more than one flight or hotel, use the first outbound flight, the final return flight and the first hotel, and mention the others in notes.
 - hotel.city is Makkah, Madinah or another city name.
 - airline.phone is the airline's customer service number. airline.bookingRef is the booking reference or PNR.
@@ -301,7 +301,11 @@ async function extract(request, env) {
   if (!text) return fail("empty_text");
   if (text.length > MAX_TEXT_CHARS) return fail("too_long");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10); // UTC day, only for counting requests
+  // The caller's timezone isn't known, so tell the model the day it is in the last
+  // timezone on Earth to reach it (UTC-12). Otherwise an evening booking in the US
+  // for that same day, with no year on it, would be read as next year.
+  const promptToday = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString().slice(0, 10);
   if (!(await withinDailyLimit(env.RATE_LIMIT, countKey(request, today)))) {
     return fail("rate_limited");
   }
@@ -316,7 +320,7 @@ async function extract(request, env) {
         "x-api-key": env.ANTHROPIC_API_KEY,
         "anthropic-version": ANTHROPIC_VERSION,
       },
-      body: JSON.stringify(buildAnthropicRequest(text, today)),
+      body: JSON.stringify(buildAnthropicRequest(text, promptToday)),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // The error body isn't read: it could quote the request

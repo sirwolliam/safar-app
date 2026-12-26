@@ -26,7 +26,7 @@ import HomeHeroSlideshowClassic from "./HomeHeroSlideshowClassic";
 import ExploreTiles from "../components/ExploreTiles";
 import { sharedCardStyles } from "./sharedCardStyles";
 import TripDetailsEditor from "../TripDetailsEditor";
-import { daysUntilTrip, toTripDateString } from "../tripDate";
+import { daysUntilTrip, todayString } from "../tripDate";
 import { SOURCE_NOTE_SHORT } from "../content/sourceStatements";
 import { colors } from "../theme";
 import { DEFAULT_LOCATION, loadPrayerSettings, refreshPrayerData, getToday, getNextPrayer } from "../prayerTimes";
@@ -386,7 +386,7 @@ export default function HomeScreen({ navigation }) {
 
   useFocusEffect(useCallback(() => {
     isBookmarkedOnBoard("dua", DAILY_DUA.id).then(setDuaPinned);
-    const today = toTripDateString(new Date()); // local day, like the saved events
+    const today = todayString();
     AsyncStorage.getItem(CALENDAR_KEY).then(raw => {
       try {
         const all = JSON.parse(raw ?? "[]");

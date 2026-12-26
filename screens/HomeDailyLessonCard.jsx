@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight } from "phosphor-react-native";
 import { LESSONS } from "../content/lessons";
 import { sharedCardStyles } from "./sharedCardStyles";
+import { dayOfYear } from "../tripDate";
 
 const LESSON_CARD_IMAGES = {
   "hajj-03": require("../assets/lesson_cards/hajj_3.png"),
@@ -18,10 +19,7 @@ export default function HomeDailyLessonCard({ navigation }) {
   const lessonIds = Object.keys(LESSONS).sort();
   if (lessonIds.length === 0) return null;
 
-  const now = new Date();
-  const startOfYear = new Date(now.getFullYear(), 0, 1);
-  const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
-  const index = (dayOfYear - 1) % lessonIds.length;
+  const index = (dayOfYear() - 1) % lessonIds.length;
   const todayLessonId = lessonIds[index];
   const todayLesson = LESSONS[todayLessonId];
   if (!todayLesson) return null;

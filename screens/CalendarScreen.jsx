@@ -13,6 +13,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 import SafarAssistCard from "../SafarAssistCard";
 import HeaderPatternBg from "../HeaderPatternBg";
+import { todayString, addDays } from "../tripDate";
 import {
   CaretLeft, CaretRight, Plus, X, Trash,
   ShareNetwork, CalendarBlank, Note, MapPin,
@@ -39,24 +40,6 @@ const CATEGORIES = [
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-function toDateStr(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function todayStr() {
-  return toDateStr(new Date());
-}
-
-function shiftDate(dateStr, delta) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() + delta);
-  return toDateStr(dt);
-}
-
 function buildGrid(year, month) {
   // Returns array of 6 rows, each row = 7 cells { date: "YYYY-MM-DD" | null, day: number }
   const firstDay = new Date(year, month, 1).getDay(); // 0=Sun
@@ -187,8 +170,7 @@ export default function CalendarScreen({ navigation, route }) {
   const hTitleLH = 40 * Math.min(fontScale, 1.3);
   const hSubLH   = 17 * Math.min(fontScale, 1.6);
   const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
-  const today = todayStr();
-  const todayDate = new Date();
+  const today = todayString();
 
   const [entries, setEntries] = useState([]);
   const initDate = route?.params?.selectedDate ?? today;
@@ -548,7 +530,7 @@ export default function CalendarScreen({ navigation, route }) {
               <View style={s.dateNavRow}>
                 <TouchableOpacity
                   style={s.dateNavArrow}
-                  onPress={() => setSelectedDate(shiftDate(selectedDate, -1))}
+                  onPress={() => setSelectedDate(addDays(selectedDate, -1))}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   activeOpacity={0.7}
                 >
@@ -557,7 +539,7 @@ export default function CalendarScreen({ navigation, route }) {
                 <Text style={s.dateNavText}>{formatDayHeading(selectedDate)}</Text>
                 <TouchableOpacity
                   style={s.dateNavArrow}
-                  onPress={() => setSelectedDate(shiftDate(selectedDate, 1))}
+                  onPress={() => setSelectedDate(addDays(selectedDate, 1))}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   activeOpacity={0.7}
                 >
