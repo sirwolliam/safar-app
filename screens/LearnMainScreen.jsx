@@ -6,6 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ExploreTiles from "../components/ExploreTiles";
 import LessonsCard, { LESSONS_SUB } from "../components/LessonsCard";
+import { LESSONS } from "../content/lessons";
 import {
   CaretLeft, CaretRight, ArrowSquareOut,
   Compass, Cube, BookOpen, MapPin, Books,
@@ -53,12 +54,15 @@ const ROWS = [
   { key: "references", Icon: Books,    label: "Islamic References",  sub: "Trusted scholarly sources",                  nav: "stack", target: "IslamicReferences" },
 ];
 
-// Shown after the Dua Library row. LessonList falls back to Umrah when `guide`
+// Shown above the rows. LessonList falls back to Umrah when `guide`
 // is missing, so each card must pass its own.
 const LESSON_CARDS = [
-  { guide: "umrah", title: "Umrah Lessons", image: require("../assets/kaaba_crop.jpg"),          photo: false },
-  { guide: "hajj",  title: "Hajj Lessons",  image: require("../assets/lesson_cards/hajj_3.png"), photo: true  },
+  { guide: "umrah", title: "Umrah Lessons", image: require("../assets/kaaba5.jpeg") },
+  { guide: "hajj",  title: "Hajj Lessons",  image: require("../assets/kaaba_crop.jpg") },
 ];
+
+// Counted from the content files, so it stays right as lessons are added.
+const lessonCount = (guide) => Object.values(LESSONS).filter((l) => l.guide === guide).length;
 
 function goRow(item, navigation) {
   if (item.soon) return;
@@ -174,9 +178,21 @@ export default function LearnMainScreen({ navigation }) {
           />
         </View>
 
+        {LESSON_CARDS.map((card) => (
+          <LessonsCard
+            key={card.guide}
+            image={card.image}
+            title={card.title}
+            sub={LESSONS_SUB[card.guide]}
+            count={lessonCount(card.guide)}
+            onPress={() => navigation.navigate("LessonList", { guide: card.guide })}
+            style={styles.lessonsCard}
+          />
+        ))}
+
         {ROWS.map((item) => (
-          <React.Fragment key={item.key}>
           <TouchableOpacity
+            key={item.key}
             style={styles.row}
             activeOpacity={item.soon ? 1 : 0.75}
             disabled={item.soon}
@@ -199,18 +215,6 @@ export default function LearnMainScreen({ navigation }) {
               <CaretRight size={18} color="#C8BFB2" weight="bold" />
             )}
           </TouchableOpacity>
-          {item.key === "dualib" ? LESSON_CARDS.map((card) => (
-            <LessonsCard
-              key={card.guide}
-              image={card.image}
-              photo={card.photo}
-              title={card.title}
-              sub={LESSONS_SUB[card.guide]}
-              onPress={() => navigation.navigate("LessonList", { guide: card.guide })}
-              style={styles.lessonsCard}
-            />
-          )) : null}
-          </React.Fragment>
         ))}
         <View style={styles.bottomSpacer} />
       </ScrollView>
