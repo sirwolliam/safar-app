@@ -11,8 +11,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import ImageView from "react-native-image-viewing";
-import { ArrowRight, CaretLeft, CaretRight, BookOpen, GraduationCap, PlayCircle, MapPin, MagnifyingGlass } from "phosphor-react-native";
+import { CaretLeft, CaretRight, BookOpen, GraduationCap, PlayCircle, MapPin, MagnifyingGlass } from "phosphor-react-native";
 import { colors, spacing, radius, shadows } from "../theme";
+import LessonsCard from "../components/LessonsCard";
 
 const SERIF    = "SourceSerif4-Regular";
 const GOLD     = "#C8A96A";
@@ -109,16 +110,13 @@ export default function UmrahGuideScreen({ navigation }) {
           {/* ── 1. START YOUR LEARNING PATH ── */}
           <View style={s.section}>
             <SectionHeader num={1} title="Start your learning path" sub="Step-by-step lessons for every stage of Umrah." />
-            <TouchableOpacity style={s.learnCard} onPress={() => navigation.navigate("LessonList", { guide: "umrah" })} activeOpacity={0.75}>
-              <Image source={require("../assets/kaaba_crop.jpg")} style={s.learnBg} resizeMode="cover" />
-              <View style={s.learnArrow}>
-                <ArrowRight size={16} color="#FFFFFF" weight="regular" />
-              </View>
-              <View style={s.learnText}>
-                <Text style={s.learnTitle}>{"Step-by-Step\nUmrah Lessons"}</Text>
-                <Text style={s.learnSub}>{"From Ihram to Tawaf to Sa'i.\nUnderstand it all before you go."}</Text>
-              </View>
-            </TouchableOpacity>
+            <LessonsCard
+              image={require("../assets/kaaba_crop.jpg")}
+              title={"Step-by-Step\nUmrah Lessons"}
+              sub={"From Ihram to Tawaf to Sa'i.\nUnderstand it all before you go."}
+              onPress={() => navigation.navigate("LessonList", { guide: "umrah" })}
+              style={s.learnCard}
+            />
           </View>
 
           {/* ── 2. UNDERSTAND THE JOURNEY ── */}
@@ -235,14 +233,8 @@ const s = StyleSheet.create({
   linkTitle: { fontFamily: SERIF, fontSize: 15, fontWeight: "600", color: "#1C1A14", marginTop: 10 },
   linkSub:   { fontSize: 12, color: "#8A7D6A", lineHeight: 16, marginTop: 2, paddingRight: 14 },
   linkCaret: { position: "absolute", right: 10, bottom: 10 },
-  // Start-learning card: title + subtitle with a sage arrow circle top-right; cream card matching DuaListScreen's DuaCard rows (no outer horizontal margin — s.body already pads 16).
-  learnCard:  { backgroundColor: "#FDFAF4", borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: "#EDE4D4", shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3, marginBottom: spacing(2), padding: 20, minHeight: 130 },
+  learnCard:  { marginBottom: spacing(2) },
   iconCircle: { width: 46, height: 46, borderRadius: 13, alignItems: "center", justifyContent: "center", marginRight: 14 },
-  learnBg:    { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 1 },
-  learnText:  { flex: 1, justifyContent: "center", alignItems: "flex-start", paddingRight: 28 },
-  learnTitle: { fontFamily: SERIF, fontSize: 23, fontWeight: "600", color: "#FFFFFF", marginBottom: 4, textShadowColor: "rgba(0,0,0,0.65)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  learnSub:   { fontSize: 14, color: "rgba(255,255,255,0.90)", lineHeight: 20, textShadowColor: "rgba(0,0,0,0.65)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  learnArrow: { position: "absolute", top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: SAGE, alignItems: "center", justifyContent: "center" },
 
   quizCard: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing(1.75), marginBottom: spacing(2.5), ...shadows.xs },
   quizText: { flex: 1 },

@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Share,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ExploreTiles from "../components/ExploreTiles";
+import LessonsCard from "../components/LessonsCard";
+import { LESSONS } from "../content/lessons";
+import { getAllLessonProgress } from "../lessonProgressStore";
 import {
   CaretLeft, CaretRight, ArrowSquareOut,
   Compass, Cube, BookOpen, MapPin, Books,
@@ -52,6 +56,22 @@ const ROWS = [
   { key: "references", Icon: Books,    label: "Islamic References",  sub: "Trusted scholarly sources",                  nav: "stack", target: "IslamicReferences" },
 ];
 
+// Shown after the Dua Library row. LessonList falls back to Umrah when `guide`
+// is missing, so each card must pass its own.
+const LESSON_CARDS = [
+  { guide: "umrah", title: "Umrah Lessons", image: require("../assets/kaaba_crop.jpg"), photo: false },
+  { guide: "hajj",  title: "Hajj Lessons",  image: require("../assets/mina.jpg"),       photo: true  },
+];
+
+// A lesson is read once its last page has been reached, as on the lesson list.
+function lessonsSubtitle(guide, progress) {
+  const lessons = Object.values(LESSONS).filter((l) => l.guide === guide);
+  const read = lessons.filter((l) => progress[l.id]?.furthestIndex >= l.blocks.length - 1).length;
+  const count = lessons.length + " lessons";
+  if (read === 0) return count;
+  return count + " \u00B7 " + (read === lessons.length ? "all read" : read + " read");
+}
+
 function goRow(item, navigation) {
   if (item.soon) return;
   if (item.nav === "share") {
@@ -78,6 +98,16 @@ function goRow(item, navigation) {
 
 export default function LearnMainScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const [lessonProgress, setLessonProgress] = useState({});
+
+  // On focus, so lessons read since this screen last showed are counted.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      getAllLessonProgress().then((p) => { if (!cancelled) setLessonProgress(p); });
+      return () => { cancelled = true; };
+    }, [])
+  );
 
   return (
     <View style={styles.root}>
@@ -167,8 +197,8 @@ export default function LearnMainScreen({ navigation }) {
         </View>
 
         {ROWS.map((item) => (
+          <React.Fragment key={item.key}>
           <TouchableOpacity
-            key={item.key}
             style={styles.row}
             activeOpacity={item.soon ? 1 : 0.75}
             disabled={item.soon}
@@ -191,6 +221,18 @@ export default function LearnMainScreen({ navigation }) {
               <CaretRight size={18} color="#C8BFB2" weight="bold" />
             )}
           </TouchableOpacity>
+          {item.key === "dualib" ? LESSON_CARDS.map((card) => (
+            <LessonsCard
+              key={card.guide}
+              image={card.image}
+              photo={card.photo}
+              title={card.title}
+              sub={lessonsSubtitle(card.guide, lessonProgress)}
+              onPress={() => navigation.navigate("LessonList", { guide: card.guide })}
+              style={styles.lessonsCard}
+            />
+          )) : null}
+          </React.Fragment>
         ))}
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -222,6 +264,7 @@ const styles = StyleSheet.create({
   explore:       { marginTop: 2, marginBottom: 16 },
 
   row:           { flexDirection: "row", alignItems: "center", paddingHorizontal: 18, paddingVertical: 16, backgroundColor: "#FDFAF4", borderRadius: 16, marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderColor: "#EDE4D4", shadowColor: "#2A1F0E", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  lessonsCard:   { marginHorizontal: 16, marginBottom: 12 },
   rowIcon:       { width: 52, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 16 },
   rowIconDim:    { opacity: 0.4 },
   rowInfo:       { flex: 1 },
