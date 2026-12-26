@@ -5,6 +5,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { CalendarBlank, CaretRight, Sparkle, FileText, Package, HandsPraying, House } from "phosphor-react-native";
 import { CHECKLIST_ITEMS, getChecklistProgress, setItemChecked } from "../checklistStore";
 import { useFocusEffect } from "@react-navigation/native";
+import { parseTripDate, daysUntilTrip, toTripDateString } from "../tripDate";
 
 const SERIF = "SourceSerif4-Regular";
 const SW = Dimensions.get("window").width;
@@ -70,19 +71,14 @@ export default function HomeCountdownCard({ navigation }) {
     return () => { cancelled = true; };
   }, []);
 
-  const hasDate = tripDate !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
+  const trip = parseTripDate(tripDate);
+  const hasDate = trip !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
   const pilgrimageLabel = pilgrimageType === "hajj" ? "Hajj" : "Umrah";
 
-  let daysOut = 0;
-  if (hasDate) {
-    const now = new Date();
-    const trip = new Date(tripDate);
-    const ms = trip.getTime() - now.getTime();
-    daysOut = Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-  }
+  const daysOut = hasDate ? Math.max(0, daysUntilTrip(tripDate)) : 0;
 
   const formattedDate = hasDate
-    ? new Date(tripDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    ? trip.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : "";
 
   const [activeTasks, setActiveTasks] = React.useState([]);
@@ -117,16 +113,17 @@ export default function HomeCountdownCard({ navigation }) {
   );
 
   const openTripModal = () => {
-    setDraftDate(tripDate ? new Date(tripDate) : new Date());
+    setDraftDate(trip ?? new Date());
     setDraftType(pilgrimageType || "umrah");
     setModalOpen(true);
   };
 
   const saveTripModal = async () => {
     try {
-      await AsyncStorage.setItem("safar_departure_date_v1", draftDate.toISOString());
+      const dateStr = toTripDateString(draftDate);
+      await AsyncStorage.setItem("safar_departure_date_v1", dateStr);
       await AsyncStorage.setItem("safar_journey_type_v1", draftType);
-      setTripDate(draftDate.toISOString());
+      setTripDate(dateStr);
       setPilgrimageType(draftType);
       setModalOpen(false);
     } catch (e) {

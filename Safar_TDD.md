@@ -398,6 +398,12 @@ Git commands go in terminal, not in Claude Code.
   - `data` uses SafarAssistScreen's nested shape plus `hotel.address`, `emergencyContact` and `checklistItems` from onboarding's flat one. Onboarding must map to it when it is wired up.
   - 30,000 characters of text at most, and 15 requests per device per UTC day. **Never limit by IP:** a group shares one hotel connection.
   - Nothing from the request body is logged. Consent wording must say *Safar* doesn't store the text; Anthropic can keep API text for up to 30 days.
+- **v1 plan (agreed 2026-12-25):** Safar Assist ships in v1, working for all users, one verified step at a time.
+  - **Order:** spend cap → deploy Worker → wire the app to it (device id, remove direct Claude calls, hide Ask Safar) → real paste import on a device → consent screen → correct the false privacy copy → privacy policy and store labels → data bugs (§11) → photos → PDF → error states → full pass as a new user. The trip-date fix is done.
+  - **Consent is required** before the first call (Apple 5.1.2(i): disclose sharing with third-party AI and get explicit permission). No release may contain a working Claude call without it.
+  - **Ask Safar is hidden for v1.** Unreviewed AI answers must not sit beside scholar-reviewed content in the same styling. It returns only with a design covering what it may answer, what it must refuse, and how it is labelled. Its one live entry point is DuaDetail; FocusScreen also uses it but is orphaned.
+  - **Photos, then PDF, come after paste works.** `expo-image-picker` is installed and is included in Expo Go, so photos do not need a dev build. Both need Worker changes: it accepts text only, 128 KB at most. Word files: confirm anyone needs them first.
+  - **Model:** compare `claude-haiku-5-5` with the Worker's `claude-sonnet-5-6` on the same bookings before release. One constant in the Worker; no app update.
 
 **Group-leader tier — decisions held open:**
 (Added 23 Dec 2026. Nothing is built.)
@@ -405,6 +411,8 @@ Git commands go in terminal, not in Claude Code.
 - **Firestore rules:** the rules still need hardening before launch. While writing them, confirm the shape could later express "an org admin may read every group under their org" without being torn up. Think about it once; write only what v1 needs.
 - `createGroup` writes `orgId: null` on every new group, reserved and unread. Groups created before this lack the field and need a backfill before any `orgId == null` query.
 - Board checklist items carry generated ids (`makeId("bitem-")`) rather than array positions; `bookmarkStore.js` backfills older stored cards on load. `checklistStore.js` items already had ids.
+
+**Trip date (agreed 2026-12-25):** `safar_departure_date_v1` is a calendar day, `YYYY-MM-DD`. Read it only through `tripDate.js` (`parseTripDate`, `daysUntilTrip`) and store it with `toTripDateString`. Never pass it to `new Date()`, which reads it as midnight UTC and shows the day before anywhere west of UTC.
 
 **Contacts storage (agreed 2026-12-25):** `safar_journey_contacts_v1` is an array of `{ id, name, role, phone, whatsapp, email, note, starred, photoUri }`. Always read it through `loadContacts()` in `contactsStore.js`, which repairs the single object older onboarding imports saved. The onboarding import appends via `appendContacts()`; imports must never replace the array. Board cards are added through `bookmarkStore.js`, never by writing the board key directly.
 
@@ -453,6 +461,8 @@ These decisions were made after discussion and should not be reversed without go
 ## 11. Known issues (verified 2026-10-26)
 
 - **No Claude call in the app works (2026-12-25).** OnboardingFlow, SafarAssistScreen, `components/AskModal.jsx` ("Ask Safar" on DuaDetail) and the unused ImportTripScreen call Anthropic directly with no API key, using `claude-sonnet-4-20250514`, retired 2026-06-15. The Worker in `server/` will fix booking text once the app is wired to it. It does not cover photos, PDF or Word files, or Ask Safar.
+- **Import data bugs (2026-12-25).** Importing twice duplicates calendar entries, and dates are saved unchecked; My Contacts can overwrite contacts imported while it was open; SafarAssist writes contact `notes` but My Contacts reads `note`.
+- **False privacy copy (2026-12-25).** OnboardingFlow says in five places that data stays on the device or is never shared. "Your data stays private" in SafarAssistScreen needs review too.
 - **Onboarding import does not save checklist items (2026-12-25).** The write went to a key nothing read and was removed; the review card and intro copy still mention checklist items. A real version must decide the list name, whether items join a built-in list, and what a second import does.
 - **Learn → Duas Explore tile passes no `mode`.** `navigation.navigate("PilgrimageDuas")` (LearnMainScreen); PilgrimageDuas falls back to `route?.params?.mode ?? "umrah"`, so it always opens **Umrah**. (Home's Explore tiles no longer include Duas.)
 - **`safar.app` placeholder.** "Share Safar" text on all four hubs says "https://safar.app (link coming soon)"; SupportScreen links `mailto:support@safar.app` and `https://safar.app` and mentions support@safar.app in an FAQ answer. `firebase.js` uses `guest@safar.app` as a local placeholder identity.

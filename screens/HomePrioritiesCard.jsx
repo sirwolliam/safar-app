@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CalendarBlank, CaretRight } from "phosphor-react-native";
 import { CHECKLIST_ITEMS, getChecklistProgress, setItemChecked } from "../checklistStore";
 import { useFocusEffect } from "@react-navigation/native";
+import { parseTripDate, daysUntilTrip } from "../tripDate";
 import { sharedCardStyles } from "./sharedCardStyles";
 
 export default function HomePrioritiesCard({ navigation }) {
@@ -30,15 +31,10 @@ export default function HomePrioritiesCard({ navigation }) {
   React.useEffect(() => { loadTrip(); }, [loadTrip]);
   useFocusEffect(React.useCallback(() => { loadTrip(); }, [loadTrip]));
 
-  const hasDate = tripDate !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
+  const trip = parseTripDate(tripDate);
+  const hasDate = trip !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
 
-  let daysOut = 0;
-  if (hasDate) {
-    const now = new Date();
-    const trip = new Date(tripDate);
-    const ms = trip.getTime() - now.getTime();
-    daysOut = Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-  }
+  const daysOut = hasDate ? Math.max(0, daysUntilTrip(tripDate)) : 0;
 
   function buildActiveTasks(daysOut, checkedIds) {
     const flat = [];

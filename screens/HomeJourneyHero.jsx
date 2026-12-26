@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from "rea
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CalendarBlank, Airplane, ArrowRight } from "phosphor-react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { parseTripDate, daysUntilTrip } from "../tripDate";
 import { sharedCardStyles } from "./sharedCardStyles";
 import JourneyPhasesSheet from "./JourneyPhasesSheet";
 
@@ -56,19 +57,14 @@ export default function HomeJourneyHero({ navigation, onEditTrip }) {
   React.useEffect(() => { loadTrip(); }, [loadTrip]);
   useFocusEffect(React.useCallback(() => { loadTrip(); }, [loadTrip]));
 
-  const hasDate = tripDate !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
+  const trip = parseTripDate(tripDate);
+  const hasDate = trip !== null && (pilgrimageType === "umrah" || pilgrimageType === "hajj");
   const pilgrimageLabel = pilgrimageType === "hajj" ? "Hajj" : "Umrah";
 
-  let daysOut = 0;
-  if (hasDate) {
-    const now = new Date();
-    const trip = new Date(tripDate);
-    const ms = trip.getTime() - now.getTime();
-    daysOut = Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-  }
+  const daysOut = hasDate ? Math.max(0, daysUntilTrip(tripDate)) : 0;
 
   const formattedDate = hasDate
-    ? new Date(tripDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    ? trip.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : "";
 
   if (!loaded || !hasDate) return null;

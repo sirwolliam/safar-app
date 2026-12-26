@@ -26,6 +26,7 @@ import HomeHeroSlideshowClassic from "./HomeHeroSlideshowClassic";
 import ExploreTiles from "../components/ExploreTiles";
 import { sharedCardStyles } from "./sharedCardStyles";
 import TripDetailsEditor from "../TripDetailsEditor";
+import { daysUntilTrip } from "../tripDate";
 import { SOURCE_NOTE_SHORT } from "../content/sourceStatements";
 import { colors } from "../theme";
 import { DEFAULT_LOCATION, loadPrayerSettings, refreshPrayerData, getToday, getNextPrayer } from "../prayerTimes";
@@ -417,10 +418,9 @@ export default function HomeScreen({ navigation }) {
 
         setUserName(name || "");
 
-        const parsedDep = dep ? new Date(dep) : null;
-        if (parsedDep && !isNaN(parsedDep.getTime())) {
+        const diff = daysUntilTrip(dep);
+        if (diff !== null) {
           setDepartureISO(dep);
-          const diff = Math.ceil((parsedDep - new Date()) / 86400000);
           setDaysAway(diff > 0 ? diff : null);
         } else {
           setDepartureISO(null);
@@ -868,14 +868,8 @@ export default function HomeScreen({ navigation }) {
         onSaved={({ journeyType: jt, departureISO: iso }) => {
           setJourneyType(jt);
           setDepartureISO(iso);
-          if (iso) {
-            const parsedDep = new Date(iso);
-            setDaysAway(!isNaN(parsedDep.getTime()) && Math.ceil((parsedDep - new Date()) / 86400000) > 0
-              ? Math.ceil((parsedDep - new Date()) / 86400000)
-              : null);
-          } else {
-            setDaysAway(null);
-          }
+          const diff = daysUntilTrip(iso);
+          setDaysAway(diff > 0 ? diff : null);
         }}
       />
     </SafeAreaView>

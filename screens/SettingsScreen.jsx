@@ -16,6 +16,7 @@ import HeaderPatternBg from "../HeaderPatternBg";
 import { getCurrentUser } from "../firebase";
 import { PRAYER_METHODS, PRAYER_SCHOOLS, PRAYER_METHOD_KEY, PRAYER_SCHOOL_KEY } from "../prayerSettings";
 import TripDetailsEditor from "../TripDetailsEditor";
+import { parseTripDate } from "../tripDate";
 
 let ImagePicker;
 try { ImagePicker = require("expo-image-picker"); } catch (_) {}
@@ -44,9 +45,8 @@ const DEPARTURE_KEY = "safar_departure_date_v1";
 const SERIF = "SourceSerif4-Regular";
 
 function formatDeparture(iso) {
-  if (!iso) return "";
-  const dt = new Date(iso + "T00:00:00");
-  if (isNaN(dt.getTime())) return "";
+  const dt = parseTripDate(iso);
+  if (!dt) return "";
   return dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 const SW = Dimensions.get("window").width;

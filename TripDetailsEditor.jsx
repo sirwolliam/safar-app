@@ -4,6 +4,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Gear } from "phosphor-react-native";
+import { parseTripDate } from "./tripDate";
 
 const JOURNEY_KEY   = "safar_journey_type_v1";
 const DEPARTURE_KEY = "safar_departure_date_v1";
@@ -49,11 +50,11 @@ export default function TripDetailsEditor({
   useEffect(() => {
     if (!visible) return;
     setJourneyType(initialJourneyType || "umrah");
-    if (initialDepartureDate) {
-      const [y, m, d] = initialDepartureDate.split("-").map(Number);
-      setSelectedYear(Number.isFinite(y) ? y : currentYear);
-      setSelectedMonth(Number.isFinite(m) && m >= 1 && m <= 12 ? m : null);
-      setSelectedDay(Number.isFinite(d) && d >= 1 && d <= 31 ? d : null);
+    const saved = parseTripDate(initialDepartureDate);
+    if (saved) {
+      setSelectedYear(saved.getFullYear());
+      setSelectedMonth(saved.getMonth() + 1);
+      setSelectedDay(saved.getDate());
     } else {
       setSelectedYear(currentYear);
       setSelectedMonth(null);
