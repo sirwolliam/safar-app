@@ -579,7 +579,7 @@ Hub-style photo header: `../assets/dua-header.png`, 260px, LinearGradient overla
 Uses `stickyHeaderIndices={[1]}` — search row is index 1 in ScrollView, sticks when scrolled past the header. Search bar and Practice pill sit in same row (`searchRow`). Practice pill navigates to `PracticeLearn`.
 
 #### Three-tab bar
-Discover · Favourites · My Duas. Active tab: `#4A5C48` sage green, white text. Inactive: `#EDE4D4` background, muted text. Tabs control view state, not navigation.
+Discover (compass icon) · Favorites (star icon) · My Duas. Active tab: `#4A5C48` sage green, white text. Inactive: `#EDE4D4` background, muted text. Tabs control view state, not navigation.
 
 #### Discover view — sections
 

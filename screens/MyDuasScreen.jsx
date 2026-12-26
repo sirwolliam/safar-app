@@ -335,7 +335,7 @@ export default function MyDuasScreen({ navigation, route }) {
             onPress={() => setActiveTab("discover")}
             activeOpacity={0.8}
           >
-            <Star
+            <Compass
               size={16}
               color={activeTab === "discover" ? "#FFFFFF" : "#5C534A"}
               weight={activeTab === "discover" ? "fill" : "regular"}
