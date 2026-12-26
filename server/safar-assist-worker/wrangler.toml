@@ -5,17 +5,19 @@ name = "safar-assist"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# Without this, every past version gets its own public URL, with live secrets.
+preview_urls = false
 
 # Deploying stops with an error if either secret has not been set in Cloudflare.
 # These are names only. The values live in Cloudflare.
 [secrets]
 required = ["ANTHROPIC_API_KEY", "SAFAR_APP_KEY"]
 
-# The daily count for each device. If you already made this namespace in the
-# dashboard, add its ID as a line under "binding":  id = "..."
-# (the ID is not a secret). Without one, Wrangler creates a new namespace.
+# The daily count for each device. These IDs are not secrets.
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
+id = "44e4fb087afb4d26805734e81469fc61"
+preview_id = "7d95c09c3dc14fb5958b1fd69569e04f"
 
 # Keep the Worker's own short error codes, but not Cloudflare's automatic
 # per-request entries, which include the request headers.
