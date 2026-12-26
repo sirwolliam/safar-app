@@ -14,6 +14,12 @@ import { ArrowRight } from "phosphor-react-native";
 
 const SERIF = "SourceSerif4-Regular";
 
+// Shared so the guide screens and Learn always say the same thing.
+export const LESSONS_SUB = {
+  umrah: "From Ihram to Tawaf to Sa'i.\nUnderstand it all before you go.",
+  hajj:  "From intention to Tawaf to farewell.\nUnderstand it all before you go.",
+};
+
 export default function LessonsCard({ image, title, sub, onPress, photo = false, style }) {
   return (
     <TouchableOpacity style={[s.card, style]} onPress={onPress} activeOpacity={0.75}>

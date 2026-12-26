@@ -13,7 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import ImageView from "react-native-image-viewing";
 import { CaretLeft, CaretRight, BookOpen, GraduationCap, PlayCircle, MapPin, MagnifyingGlass } from "phosphor-react-native";
 import { colors, spacing, radius, shadows } from "../theme";
-import LessonsCard from "../components/LessonsCard";
+import LessonsCard, { LESSONS_SUB } from "../components/LessonsCard";
 
 const SERIF    = "SourceSerif4-Regular";
 const GOLD     = "#C8A96A";
@@ -113,7 +113,7 @@ export default function UmrahGuideScreen({ navigation }) {
             <LessonsCard
               image={require("../assets/kaaba_crop.jpg")}
               title={"Step-by-Step\nUmrah Lessons"}
-              sub={"From Ihram to Tawaf to Sa'i.\nUnderstand it all before you go."}
+              sub={LESSONS_SUB.umrah}
               onPress={() => navigation.navigate("LessonList", { guide: "umrah" })}
               style={s.learnCard}
             />

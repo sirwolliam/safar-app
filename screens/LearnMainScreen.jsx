@@ -1,14 +1,11 @@
-import React, { useCallback, useState } from "react";
-import { useFocusEffect } from "@react-navigation/native";
+import React from "react";
 import {
   View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Share,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ExploreTiles from "../components/ExploreTiles";
-import LessonsCard from "../components/LessonsCard";
-import { LESSONS } from "../content/lessons";
-import { getAllLessonProgress } from "../lessonProgressStore";
+import LessonsCard, { LESSONS_SUB } from "../components/LessonsCard";
 import {
   CaretLeft, CaretRight, ArrowSquareOut,
   Compass, Cube, BookOpen, MapPin, Books,
@@ -59,18 +56,9 @@ const ROWS = [
 // Shown after the Dua Library row. LessonList falls back to Umrah when `guide`
 // is missing, so each card must pass its own.
 const LESSON_CARDS = [
-  { guide: "umrah", title: "Umrah Lessons", image: require("../assets/kaaba_crop.jpg"), photo: false },
-  { guide: "hajj",  title: "Hajj Lessons",  image: require("../assets/mina.jpg"),       photo: true  },
+  { guide: "umrah", title: "Umrah Lessons", image: require("../assets/kaaba_crop.jpg"),          photo: false },
+  { guide: "hajj",  title: "Hajj Lessons",  image: require("../assets/lesson_cards/hajj_3.png"), photo: true  },
 ];
-
-// A lesson is read once its last page has been reached, as on the lesson list.
-function lessonsSubtitle(guide, progress) {
-  const lessons = Object.values(LESSONS).filter((l) => l.guide === guide);
-  const read = lessons.filter((l) => progress[l.id]?.furthestIndex >= l.blocks.length - 1).length;
-  const count = lessons.length + " lessons";
-  if (read === 0) return count;
-  return count + " \u00B7 " + (read === lessons.length ? "all read" : read + " read");
-}
 
 function goRow(item, navigation) {
   if (item.soon) return;
@@ -98,16 +86,6 @@ function goRow(item, navigation) {
 
 export default function LearnMainScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const [lessonProgress, setLessonProgress] = useState({});
-
-  // On focus, so lessons read since this screen last showed are counted.
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      getAllLessonProgress().then((p) => { if (!cancelled) setLessonProgress(p); });
-      return () => { cancelled = true; };
-    }, [])
-  );
 
   return (
     <View style={styles.root}>
@@ -227,7 +205,7 @@ export default function LearnMainScreen({ navigation }) {
               image={card.image}
               photo={card.photo}
               title={card.title}
-              sub={lessonsSubtitle(card.guide, lessonProgress)}
+              sub={LESSONS_SUB[card.guide]}
               onPress={() => navigation.navigate("LessonList", { guide: card.guide })}
               style={styles.lessonsCard}
             />
