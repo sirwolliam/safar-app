@@ -47,7 +47,7 @@ const EXPLORE_TILES = [
 ];
 
 const ROWS = [
-  { key: "expect", Icon: BookOpen, label: "What to Expect", sub: "Crowds, climate, what it really feels like", nav: "stack", target: "WhatToExpect" },
+  { key: "expect", Icon: Compass,  label: "What to Expect", sub: "Crowds, climate, what it really feels like", nav: "stack", target: "WhatToExpect" },
   { key: "sacred",     Icon: MapPin,   label: "Ziyarah",             sub: "Historical places to visit",                 nav: "stack", target: "SacredPlaces"      },
   { key: "dualib",     Icon: Books,    label: "Dua Library",         sub: "Supplications for every moment",             nav: "tab",   tab: "Practice", screen: "MyDuas" },
   { key: "references", Icon: Books,    label: "Islamic References",  sub: "Trusted scholarly sources",                  nav: "stack", target: "IslamicReferences" },
