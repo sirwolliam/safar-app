@@ -111,7 +111,7 @@ const c = StyleSheet.create({
   },
   touchable: { flex:1, borderRadius:radius.lg, overflow:"hidden" },
   bg:        { flex:1 },
-  scrim:     { ...StyleSheet.absoluteFillObject },
+  scrim:     { ...StyleSheet.absoluteFill },
 
   // Text top-left
   textBlock: {

@@ -54,7 +54,7 @@ export default function QuizHubScreen({ navigation, route }) {
       <View style={[s.heroBanner, { height: 250 }]}>
         <Image
           source={require("../assets/quiz/quiz-hub-header.png")}
-          style={StyleSheet.absoluteFillObject}
+          style={s.fillImage}
           resizeMode="cover"
         />
         <TouchableOpacity
@@ -132,6 +132,7 @@ export default function QuizHubScreen({ navigation, route }) {
 }
 
 const s = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   root: { flex: 1, backgroundColor: PAGE_BG },
 
   heroBanner: { overflow: "hidden", position: "relative", backgroundColor: "#F0E4C8" },

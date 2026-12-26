@@ -55,7 +55,7 @@ export default function LessonListScreen({ navigation, route }) {
       {/* Hub-style hero, shorter (170) than the 260 hubs to read as a child page */}
       <View style={s.header}>
         <Image source={HEADER_IMAGES[guide] || HEADER_IMAGES.umrah} style={s.headerImg} resizeMode="cover" />
-        <LinearGradient colors={["transparent", "rgba(0,0,0,0.80)"]} locations={[0, 1]} style={StyleSheet.absoluteFillObject} />
+        <LinearGradient colors={["transparent", "rgba(0,0,0,0.80)"]} locations={[0, 1]} style={StyleSheet.absoluteFill} />
         <TouchableOpacity style={[s.backBtn, { top: insets.top + 14 }]} onPress={() => navigation?.goBack?.()} activeOpacity={0.8}>
           <CaretLeft size={18} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>

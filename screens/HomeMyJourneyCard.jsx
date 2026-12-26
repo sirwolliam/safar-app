@@ -27,7 +27,7 @@ export default function HomeMyJourneyCard({ navigation, daysAway = null, onEditT
           colors={["transparent", "rgba(42,31,14,0.95)"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
-          style={[StyleSheet.absoluteFillObject, {
+          style={[StyleSheet.absoluteFill, {
             borderTopLeftRadius: 18,
             borderTopRightRadius: 18,
           }]}

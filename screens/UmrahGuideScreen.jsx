@@ -86,7 +86,7 @@ export default function UmrahGuideScreen({ navigation }) {
             locations={[0, 0.3, 0.7, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <TouchableOpacity style={[s.backBtn, { top: insets.top + 14 }]} onPress={() => navigation?.goBack?.()} activeOpacity={0.8}>
             <CaretLeft size={18} color="#FFFFFF" weight="bold" />
@@ -143,7 +143,7 @@ export default function UmrahGuideScreen({ navigation }) {
             <SectionHeader num={4} title="Learn and explore" sub="Deepen your knowledge with duas, videos and important places." />
             <TouchableOpacity style={s.duaCard} activeOpacity={0.85} onPress={() => navigation?.navigate?.("PilgrimageDuas", { mode: "umrah" })}>
               <Image source={DUA_CARD_IMG} style={s.duaImg} resizeMode="cover" />
-              <LinearGradient colors={["transparent", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFillObject} />
+              <LinearGradient colors={["transparent", "rgba(0,0,0,0.85)"]} style={StyleSheet.absoluteFill} />
               <View style={s.duaArrow}>
                 <CaretRight size={14} color="#FFFFFF" weight="bold" />
               </View>
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
 
   heroContainer: { position: "relative" },
   heroImg:   { width: "100%", height: 260 },
-  heroDim:   { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.35)" },
+  heroDim:   { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.35)" },
   backBtn:   { position: "absolute", left: 18, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   searchBtn: { position: "absolute", right: 18, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   headerContent: { position: "absolute", bottom: 22, left: 20, right: 20 },

@@ -403,7 +403,7 @@ const heroStyles = StyleSheet.create({
     position: "relative",
   },
   scene: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#1C1A10",
     alignItems: "center",
     justifyContent: "center",

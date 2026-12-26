@@ -512,7 +512,7 @@ export default function SacredPlacesScreen({ navigation, route }) {
               colors={["transparent", "rgba(0,0,0,0.78)"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
+              style={StyleSheet.absoluteFill}
             />
           </View>
 
@@ -635,7 +635,7 @@ const createStyles = (C) => StyleSheet.create({
   // ── Hero container: photo + scrim + stepper ──
   heroContainer: { width: "100%", height: HERO_H, position: "relative", marginBottom: 8 },
   heroImg:       { width: "100%", height: HERO_H },
-  heroFallback:  { ...StyleSheet.absoluteFillObject, backgroundColor: C.primary + "18", alignItems: "center", justifyContent: "center" },
+  heroFallback:  { ...StyleSheet.absoluteFill, backgroundColor: C.primary + "18", alignItems: "center", justifyContent: "center" },
   heroScrim:     { position: "absolute", left: 0, right: 0, bottom: 0, height: 110 },
   heroStepper:   { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingBottom: 8, paddingTop: 8, backgroundColor: "rgba(0,0,0,0.5)" },
   heroArrowBtn:  { position: "absolute", top: "50%", marginTop: -22, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.35)", borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center" },

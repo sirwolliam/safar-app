@@ -194,7 +194,7 @@ const mod = StyleSheet.create({
     borderTopRightRadius: 17,
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(8,14,6,0.38)",
     borderTopLeftRadius: 17,
     borderTopRightRadius: 17,

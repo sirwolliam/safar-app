@@ -101,7 +101,7 @@ const s = StyleSheet.create({
     justifyContent: "flex-end",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(26,23,18,0.48)",
   },
   sheet: {

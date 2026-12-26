@@ -272,7 +272,7 @@ export default function MyDuasScreen({ navigation, route }) {
             locations={[0, 0.35, 0.75, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <TouchableOpacity
             style={[styles.backBtn, { top: insets.top + 14 }]}
@@ -453,14 +453,14 @@ export default function MyDuasScreen({ navigation, route }) {
                     <View style={styles.themeCard}>
                       <Image
                         source={theme.image}
-                        style={StyleSheet.absoluteFillObject}
+                        style={styles.fillImage}
                         resizeMode="cover"
                       />
                       <LinearGradient
                         colors={["transparent", `rgba(26,20,16,${theme.overlay})`]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 0, y: 1 }}
-                        style={StyleSheet.absoluteFillObject}
+                        style={StyleSheet.absoluteFill}
                       />
                       <View style={styles.themeCardContent}>
                         <theme.icon size={40} color="#FFFFFF" weight="regular" />
@@ -696,6 +696,7 @@ export default function MyDuasScreen({ navigation, route }) {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   root:           { flex: 1, backgroundColor: "#F0EBE1" },
 
   // ── Header

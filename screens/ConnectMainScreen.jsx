@@ -67,7 +67,7 @@ export default function ConnectMainScreen({ navigation }) {
           locations={GRADIENT_LOCS}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <TouchableOpacity
           style={[styles.backBtn, { top: insets.top + 14 }]}

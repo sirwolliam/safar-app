@@ -1436,7 +1436,7 @@ const s = StyleSheet.create({
   },
   sacredCardBg:     { flex: 1, justifyContent: "flex-end" },
   sacredCardScrim:  {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(8,10,6,0.48)",
     borderRadius: 18,
   },
@@ -1478,7 +1478,7 @@ const s = StyleSheet.create({
     justifyContent: "flex-end",
   },
   focusCardScrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(10,18,8,0.52)",
     borderRadius: 18,
   },
@@ -1564,7 +1564,7 @@ const s = StyleSheet.create({
     height: 130,
   },
   gridScrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 14,
   },
   gridInner: {

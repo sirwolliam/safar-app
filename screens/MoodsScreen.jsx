@@ -50,12 +50,12 @@ export default function MoodsScreen({ navigation }) {
             activeOpacity={0.85}
             onPress={() => navigation.navigate("DuaList", { category: tile.key })}
           >
-            <Image source={tile.image} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+            <Image source={tile.image} style={s.fillImage} resizeMode="cover" />
             <LinearGradient
               colors={["rgba(0,0,0,0.15)", "rgba(0,0,0,0.70)"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
+              style={StyleSheet.absoluteFill}
             />
             <View style={s.tileContent}>
               <tile.icon size={24} color="#FFFFFF" weight="regular" />
@@ -69,6 +69,7 @@ export default function MoodsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   safe:         { flex: 1, backgroundColor: "#EDE6D8" },
   header:       { backgroundColor: "#4A5C48", minHeight: 130, position: "relative", overflow: "hidden", paddingHorizontal: 16, paddingBottom: 16 },
   headerTopRow: { flexDirection: "row", alignItems: "center" },

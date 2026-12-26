@@ -105,7 +105,7 @@ export default function LearnMainScreen({ navigation }) {
           locations={GRADIENT_LOCS}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <TouchableOpacity
           style={[styles.backBtn, { top: insets.top + 14 }]}
@@ -151,12 +151,12 @@ export default function LearnMainScreen({ navigation }) {
             activeOpacity={0.9}
             onPress={() => goRow(item, navigation)}
           >
-            <Image source={item.image} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+            <Image source={item.image} style={styles.fillImage} resizeMode="cover" />
             <LinearGradient
               colors={["transparent", "rgba(20,16,10,0.80)"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
+              style={StyleSheet.absoluteFill}
             />
             <View style={styles.guideCardInner}>
               <Text style={styles.guideCardTitle}>{item.label}</Text>
@@ -223,6 +223,7 @@ export default function LearnMainScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   root:          { flex: 1, backgroundColor: "#EDE6D8" },
   header:        { height: 260, overflow: "hidden", position: "relative", backgroundColor: "#1A1410" },
   backBtn:       { position: "absolute", left: 18, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },

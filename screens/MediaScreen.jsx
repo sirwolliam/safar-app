@@ -214,7 +214,7 @@ function VideoCard({ item, bookmarked, onToggleBookmark }) {
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.4 }}
           end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <View style={vc.playBtn}>
           <PlayCircle size={30} color="#FFFFFF" weight="fill" />
@@ -274,7 +274,7 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
           colors={["transparent", "rgba(0,0,0,0.55)"]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <View style={pc.playBtn}>
           <PlayCircle size={26} color="#FFFFFF" weight="fill" />
@@ -397,7 +397,7 @@ function MediaTile({ item, style, iconSize }) {
         colors={[pair[0], pair[1]]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill}
       />
       <View style={tl.mark}>
         <conf.Icon size={size} color="rgba(200,169,106,0.20)" weight="fill" />
@@ -639,7 +639,7 @@ export default function MediaScreen({ navigation, route }) {
                       colors={["transparent", "rgba(0,0,0,0.55)"]}
                       start={{ x: 0, y: 0.7 }}
                       end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
+                      style={StyleSheet.absoluteFill}
                     />
                   </View>
                   <View style={s.slideContent}>

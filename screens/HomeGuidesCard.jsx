@@ -48,12 +48,12 @@ export default function HomeGuidesCard({ navigation, showHeadline = true, journe
           activeOpacity={0.9}
           onPress={() => navigation?.getParent?.()?.navigate?.("Learn", { screen: item.target, initial: false, params: { returnToTab: "Home" } })}
         >
-          <Image source={item.image} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+          <Image source={item.image} style={s.fillImage} resizeMode="cover" />
           <LinearGradient
             colors={["transparent", "rgba(20,16,10,0.80)"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <View style={s.guideCardInner}>
             <Text style={s.guideCardTitle}>{item.label}</Text>
@@ -73,6 +73,7 @@ export default function HomeGuidesCard({ navigation, showHeadline = true, journe
 }
 
 const s = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   wrap: { gap: 16 },
   intro: {
     marginHorizontal: 8,

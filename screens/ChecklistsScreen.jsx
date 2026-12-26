@@ -97,7 +97,7 @@ export default function ChecklistsScreen({ navigation, route }) {
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.80)"]}
           locations={[0, 1]}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <TouchableOpacity
           style={[s.backBtn, { top: insets.top + 14 }]}

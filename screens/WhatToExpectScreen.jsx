@@ -405,7 +405,7 @@ export default function WhatToExpectScreen({ navigation }) {
           locations={[0, 0.44, 0.72, 1]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
         <TouchableOpacity
           style={[styles.backBtn, { top: insets.top + 14 }]}

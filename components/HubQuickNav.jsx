@@ -108,7 +108,7 @@ export default function HubQuickNav({ navigation }) {
           style={[styles.backdrop, { opacity: backdropOpacity }]}
         >
           <Pressable
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             onPress={closeMenu}
           />
         </Animated.View>

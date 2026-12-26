@@ -716,7 +716,7 @@ const s = StyleSheet.create({
 
   // Modal
   modalRoot:     { flex: 1, justifyContent: "flex-end" },
-  backdrop:      { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(15,10,5,0.55)" },
+  backdrop:      { ...StyleSheet.absoluteFill, backgroundColor: "rgba(15,10,5,0.55)" },
   backdropTouch: { flex: 1 },
   sheet:         { backgroundColor: "#FDFAF4", borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "90%", paddingBottom: Platform.OS === "ios" ? 0 : 20 },
   sheetKav:      {},

@@ -300,8 +300,8 @@ const s = StyleSheet.create({
 
   // Hero — half height (~140px), arrival.jpg, dark scrim, white text
   hero:      { height:140, position:"relative" },
-  heroImg:   { ...StyleSheet.absoluteFillObject, width:"100%", height:"100%" },
-  heroScrim: { ...StyleSheet.absoluteFillObject, backgroundColor:"rgba(8,20,12,0.52)" },
+  heroImg:   { ...StyleSheet.absoluteFill, width:"100%", height:"100%" },
+  heroScrim: { ...StyleSheet.absoluteFill, backgroundColor:"rgba(8,20,12,0.52)" },
   backBtn:   { position:"absolute", top:14, left:spacing(2), width:36, height:36, borderRadius:18, backgroundColor:"rgba(0,0,0,0.30)", alignItems:"center", justifyContent:"center" },
   heroText:  { position:"absolute", bottom:18, left:spacing(2) },
   heroTitle: { fontFamily:SERIF, fontSize:26, color:"#fff", fontWeight:"400" },

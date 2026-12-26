@@ -117,11 +117,11 @@ export default function QuizScreen({ route, navigation }) {
         {TOPIC_IMAGES[topic.id] ? (
           <Image
             source={TOPIC_IMAGES[topic.id]}
-            style={StyleSheet.absoluteFillObject}
+            style={s.fillImage}
             resizeMode="cover"
           />
         ) : (
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: SAGE }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: SAGE }]} />
         )}
 
         {/* Back button — overlaid top-left */}
@@ -257,6 +257,7 @@ export default function QuizScreen({ route, navigation }) {
 }
 
 const s = StyleSheet.create({
+  fillImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   root: { flex: 1, backgroundColor: PAGE_BG },
 
   imgHeader: { height: 250, overflow: "hidden", position: "relative" },

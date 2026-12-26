@@ -111,7 +111,7 @@ const s = StyleSheet.create({
 
   card:       { height:180, borderRadius:16, overflow:"hidden", ...shadows.card },
   cardBg:     { flex:1, justifyContent:"flex-end" },
-  cardScrim:  { ...StyleSheet.absoluteFillObject, backgroundColor:"rgba(8,14,6,0.42)", borderRadius:16 },
+  cardScrim:  { ...StyleSheet.absoluteFill, backgroundColor:"rgba(8,14,6,0.42)", borderRadius:16 },
   cardContent:{ padding:20 },
   cardEyebrow:{ fontSize:10, color:"rgba(255,255,255,0.72)", fontWeight:"700", letterSpacing:1.5, textTransform:"uppercase", marginBottom:6 },
   cardTitle:  { fontFamily:SERIF, fontSize:28, color:"#fff", fontWeight:"600", marginBottom:4 },
