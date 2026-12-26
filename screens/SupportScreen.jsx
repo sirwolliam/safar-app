@@ -57,7 +57,7 @@ const FAQ_SECTIONS = [
       {
         id: "app-5",
         q: "Is my data backed up if I change phones?",
-        a: "Safar does not require an account. Your bookmarks, notes and checklists are saved on this device only, so they will not carry over to a new phone.",
+        a: "Safar does not require an account. Your favorites, notes and checklists are saved on this device only, so they will not carry over to a new phone.",
       },
     ],
   },

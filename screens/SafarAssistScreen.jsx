@@ -445,7 +445,6 @@ export default function SafarAssistScreen({ navigation }) {
         type:      "note",
         title:     "My Trip Details",
         text:      summaryLines,
-        pinned:    true,
         createdAt: new Date().toISOString(),
       };
       // Through the store, so its in-memory board includes this card
@@ -798,7 +797,7 @@ export default function SafarAssistScreen({ navigation }) {
                 {extracted.agent?.name     ? <Text style={s.saveItem}>Travel agent \u2192 Contacts</Text> : null}
                 {extracted.airline?.name   ? <Text style={s.saveItem}>Airline \u2192 Contacts</Text> : null}
                 {extracted.group?.leader   ? <Text style={s.saveItem}>Group leader \u2192 Contacts</Text> : null}
-                <Text style={s.saveItem}>Trip summary \u2192 Journey Board (pinned)</Text>
+                <Text style={s.saveItem}>{"Trip summary \u2192 My Favorites"}</Text>
               </View>
 
               <TouchableOpacity style={s.primaryBtn} onPress={saveToApp} activeOpacity={0.88} disabled={saving}>

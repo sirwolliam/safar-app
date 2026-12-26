@@ -32,7 +32,7 @@ export function ToastHost() {
         Animated.parallel([
           Animated.timing(opacity,    { toValue: 0, duration: 200, useNativeDriver: true }),
           Animated.timing(translateY, { toValue: 12, duration: 200, useNativeDriver: true }),
-        ]).start(() => setToast(null));
+        ]).start(({ finished }) => { if (finished) setToast(null); });
       }, next.duration);
     };
 
@@ -59,7 +59,7 @@ export function ToastHost() {
             Animated.parallel([
               Animated.timing(opacity,    { toValue: 0, duration: 160, useNativeDriver: true }),
               Animated.timing(translateY, { toValue: 12, duration: 160, useNativeDriver: true }),
-            ]).start(() => setToast(null));
+            ]).start(({ finished }) => { if (finished) setToast(null); });
             toast.onAction?.();
           }}
           activeOpacity={0.75}

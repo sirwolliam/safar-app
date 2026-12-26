@@ -87,6 +87,20 @@ async function writeBoard(list) {
   return list;
 }
 
+// Every change goes through here, one at a time. Reading, changing and writing in
+// separate steps let two quick changes start from the same list and lose one.
+// `change` gets the current list and returns the new one, or the same one for no change.
+let _lastChange = Promise.resolve();
+function changeBoard(change) {
+  const run = _lastChange.then(async () => {
+    const board = await readBoard();
+    const next = change(board);
+    return next === board ? board : writeBoard(next);
+  });
+  _lastChange = run.catch(() => {});
+  return run;
+}
+
 // ── Migration: legacy bookmarks → board cards ────────────────────────────────
 export async function runBookmarkMigration() {
   try {
@@ -160,7 +174,7 @@ export async function runBookmarkMigration() {
 
     // Merge and save
     if (newCards.length > 0) {
-      await writeBoard([...newCards, ...board]);
+      await changeBoard((current) => [...newCards, ...current]);
     }
 
     // Mark migration done and clean up legacy keys
@@ -187,9 +201,6 @@ export async function isBookmarkedOnBoard(sourceType, sourceId) {
 }
 
 async function addBookmarkCard(sourceType, sourceId, extraFields = {}) {
-  const board = await readBoard();
-  if (findBookmarkCard(board, sourceType, sourceId)) return board; // Already exists
-
   const card = {
     id: "bookmark_" + sourceType + "_" + sourceId + "_" + Date.now(),
     type: "bookmark",
@@ -200,15 +211,15 @@ async function addBookmarkCard(sourceType, sourceId, extraFields = {}) {
     ...extraFields,
   };
 
-  return writeBoard([card, ...board]);
+  return changeBoard((board) =>
+    findBookmarkCard(board, sourceType, sourceId) ? board : [card, ...board]
+  );
 }
 
 async function removeBookmarkCard(sourceType, sourceId) {
-  const board = await readBoard();
-  const filtered = board.filter(
+  return changeBoard((board) => board.filter(
     c => !(c.type === "bookmark" && c.sourceType === sourceType && c.sourceId === sourceId)
-  );
-  return writeBoard(filtered);
+  ));
 }
 
 export async function toggleBookmarkCard(sourceType, sourceId, extraFields = {}) {
@@ -287,23 +298,28 @@ export async function getBoardCards() {
 }
 
 export async function addBoardCard(card) {
-  const board = await readBoard();
-  return writeBoard([card, ...board]);
+  return changeBoard((board) => [card, ...board]);
 }
 
 export async function updateBoardCard(updatedCard) {
-  const board = await readBoard();
-  return writeBoard(board.map(c => c.id === updatedCard.id ? updatedCard : c));
+  return changeBoard((board) => board.map(c => c.id === updatedCard.id ? updatedCard : c));
 }
 
 export async function deleteBoardCard(id) {
-  const board = await readBoard();
-  return writeBoard(board.filter(c => c.id !== id));
+  return changeBoard((board) => board.filter(c => c.id !== id));
 }
 
-export async function toggleBoardPin(id) {
-  const board = await readBoard();
-  return writeBoard(board.map(c => c.id === id ? { ...c, pinned: !c.pinned } : c));
+/** Undo a removal: puts the same card object back, unless it (or its source) is already there. */
+export async function restoreBoardCard(card) {
+  return changeBoard((board) => {
+    const exists = board.some(c => c.id === card.id)
+      || (card.type === "bookmark" && !!findBookmarkCard(board, card.sourceType, card.sourceId));
+    return exists ? board : [card, ...board];
+  });
+}
+
+export async function clearBoardCards() {
+  return changeBoard(() => []);
 }
 
 // ── Invalidate cache (call after external writes to BOARD_KEY) ───────────────

@@ -62,6 +62,7 @@ Three distinct user states drive feature prioritization:
 12. **No silent assumptions** — if a file, component, or screen is referenced but not confirmed to exist, check first. Never assume a file exists or contains specific code without reading it.
 13. **StyleSheet literal values only** — no `colors.`, `spacing()`, `radius()`, `typography.`, or `shadows.` token references inside `StyleSheet.create`. Hardcoded literal hex values only.
 14. **Calendar days go through `tripDate.js`.** Never pass a date-only string (`"2027-05-10"`) to `new Date()`, and never use `toISOString()` to work out today. Both are UTC, so they are a day out for part or all of the day anywhere away from Greenwich, including the whole US. Use `todayString`, `parseTripDate`, `daysUntilTrip`, `addDays` or `dayOfYear`. `toISOString()` is fine for timestamps such as `createdAt`. This rule exists because the bug was in the trip countdown (`91dfadc`), Home's upcoming events (`b74ef45`), and Dhikr history and the Worker (`165c190`).
+15. **One action, one word: favorite, with a star.** All user-visible text says favorite, never bookmark, pin, save to board or star as a verb. A filled star means the item is in My Favorites; tapping it removes it. There is no second tier. `board` is the internal name only (`getBoardCards`, the `MyBoard` route, the storage key).
 
 ---
 
@@ -242,7 +243,11 @@ Identical height on 14 screens: SacredPlaces, PrayerTimes, Calendar, Qibla, Grou
 - **Buttons:** 28px round (pills 28 high), 18px icons, `hitSlop` 12 on every side (24 on the right of back buttons).
 
 ### My Favorites board (`MyBoardScreen.jsx`, agreed 2026-12-25)
-- One vertical list of full-width cards (`CardList`), sorted newest first. No two-column grid and no separate favorites strip: starred items sit in the main list and are filtered by a Favorites pill, first in the pill row. "Clear all favorites" shows only under that filter. Starred state is read only through `isStarred(card)`.
+- One vertical list of full-width cards (`CardList`), sorted newest first. No two-column grid. Pills are All plus one per category.
+- **One tier:** everything here is a favorite, so the star is always filled and tapping it removes. Old `starred` / `pinned` values in stored cards are ignored; nothing in the UI reads or writes them. (`starred` on a contact in `safar_journey_contacts_v1` is a separate, live field.)
+- **Removal depends on what is removed, not on the screen:** `type: "bookmark"` only points at content kept elsewhere, so it goes at once with a 5-second Undo toast (`restoreBoardCard`). Notes, checklists, du'ās and links the user wrote ask first. Star, long-press and the edit sheet all use `removeCard`. Media follows the same rule.
+- Media and My Favorites reload on focus. Match saved media by the card's `sourceId`, never its `id`.
+- Only `bookmarkStore.js` writes the board key; clearing goes through `clearBoardCards()`.
 - Two views, cards (default) and compact rows (`CardRow`), toggled at the right of the pill row and persisted in `safar_board_view_v1`.
 - Only saved media gets an image: `MediaThumb` looks up `sourceId` with `getMediaById`, uses `image`, else the YouTube thumbnail, else nothing (no placeholder). Duas, notes, checklists and contacts show their own content instead.
 
@@ -345,7 +350,7 @@ Git commands go in terminal, not in Claude Code.
 
 9. **WhatToExpectScreen** — needs honest first-person content about physical reality of Hajj/Umrah (distances, heat, crowds). Currently too sanitised.
 
-10. **NotesScreen** — simple but needs a design consistency pass. (There is no BookmarksScreen; pinned items live on My Board via `bookmarkStore.js`.)
+10. **NotesScreen** — simple but needs a design consistency pass. (There is no BookmarksScreen; favorites live on My Favorites (`MyBoardScreen`) via `bookmarkStore.js`.)
 
 ---
 
@@ -474,7 +479,7 @@ These decisions were made after discussion and should not be reversed without go
 - **PrintOffline unreachable.** Registered on the root stack; no live file navigates to it.
 - **Hub back buttons on tab roots.** Plan / Learn / Practice / Connect each show a back button although they are tab roots; it switches to the Home tab (`firstRoute`), not the previous tab or screen.
 - **No du'ā is verified.** 0 of 99 entries have `verified: true`; everything is shown via `SHOW_UNVERIFIED = true`. Scholar review is required before App Store submission.
-- **MediaScreen is black-themed** (`BG #000000`, cards `#141414`) unlike the rest of the app. Its controls are wired (2026-12-09), but Media still ignores the `filter` param the guide screens pass, there is no section row for the "Official" type (guides surface only via hero, topics, paths and search), and the bookmark toast still says "Saved to My Board".
+- **MediaScreen is black-themed** (`BG #000000`, cards `#141414`) unlike the rest of the app. Its controls are wired (2026-12-09), but Media still ignores the `filter` param the guide screens pass, there is no section row for the "Official" type (guides surface only via hero, topics, paths and search).
 
 ---
 

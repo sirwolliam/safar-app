@@ -5,6 +5,7 @@
  * No new npm packages. Phosphor icons only.
  */
 import React, { useState, useEffect, useRef } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   SafeAreaView, View, Text, TouchableOpacity, ScrollView,
   StyleSheet, Linking, Image, TextInput, FlatList,
@@ -14,11 +15,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import {
   CaretLeft, YoutubeLogo, Microphone,
   Article, BookOpen, BookOpenText, Books, Sparkle,
-  BookmarkSimple, MagnifyingGlass, PlayCircle,
+  Star, MagnifyingGlass, PlayCircle,
   UsersThree, SuitcaseRolling, HandsPraying,
   Heart, MapPin, Compass, ShieldCheck,
 } from "phosphor-react-native";
-import { getMediaBookmarks, toggleMediaBookmark } from "../bookmarkStore";
+import { getMediaBookmarks, setMediaBookmarked, restoreBoardCard } from "../bookmarkStore";
 import { showToast } from "../Toast";
 import { MEDIA } from "../media-content";
 
@@ -228,7 +229,7 @@ function VideoCard({ item, bookmarked, onToggleBookmark }) {
           onPress={() => onToggleBookmark?.(item.id, item.type, item.url, item.title)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <BookmarkSimple
+          <Star
             size={16}
             color={bookmarked ? GOLD : "#FFFFFF"}
             weight={bookmarked ? "fill" : "regular"}
@@ -283,7 +284,7 @@ function PodcastCard({ item, bookmarked, onToggleBookmark }) {
           onPress={() => onToggleBookmark?.(item.id, item.type, item.url, item.title)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <BookmarkSimple
+          <Star
             size={16}
             color={bookmarked ? GOLD : "#FFFFFF"}
             weight={bookmarked ? "fill" : "regular"}
@@ -341,7 +342,7 @@ function ArticleCard({ item, bookmarked, onToggleBookmark }) {
             onPress={() => onToggleBookmark?.(item.id, item.type, item.url, item.title)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <BookmarkSimple
+            <Star
               size={16}
               color={bookmarked ? GOLD : MUTED}
               weight={bookmarked ? "fill" : "regular"}
@@ -451,13 +452,17 @@ export default function MediaScreen({ navigation, route }) {
   const [typeFilter,    setTypeFilter]    = useState(null);
   const [pathFilter,    setPathFilter]    = useState(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    getMediaBookmarks().then((list) => {
-      if (!cancelled) setBookmarkedIds(list.map((e) => e.id));
-    });
-    return () => { cancelled = true; };
-  }, []);
+  // On focus, so changes made in Favorites show here. sourceId is the media item's
+  // id; the card's own id is different and never matches one.
+  useFocusEffect(
+    React.useCallback(() => {
+      let cancelled = false;
+      getMediaBookmarks().then((list) => {
+        if (!cancelled) setBookmarkedIds(list.map((e) => e.sourceId));
+      });
+      return () => { cancelled = true; };
+    }, [])
+  );
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -482,25 +487,31 @@ export default function MediaScreen({ navigation, route }) {
     return () => clearInterval(timer);
   }, [filtersOn]);
 
-  const handleToggleBookmark = (id, itemType, itemUrl, itemTitle) => {
-    const was = bookmarkedIds.includes(id);
-    setBookmarkedIds(prev => was
-      ? prev.filter(x => x !== id)
-      : [...prev, id]
-    );
-    toggleMediaBookmark(id, { sourceCategory: itemType || "link", sourceUrl: itemUrl || null, sourceTitle: itemTitle || id }).then(newState => {
-      setBookmarkedIds(prev => {
-        const has = prev.includes(id);
-        if (newState && !has) return [...prev, id];
-        if (!newState && has) return prev.filter(x => x !== id);
-        return prev;
+  const showStar = (id, on) =>
+    setBookmarkedIds(prev => {
+      const rest = prev.filter(x => x !== id);
+      return on ? [...rest, id] : rest;
+    });
+
+  // Everything here is a saved item, so removing never asks first: it offers Undo.
+  const handleToggleBookmark = async (id, itemType, itemUrl, itemTitle) => {
+    if (bookmarkedIds.includes(id)) {
+      showStar(id, false);
+      const card = (await getMediaBookmarks()).find(c => c.sourceId === id);
+      await setMediaBookmarked(id, false);
+      if (!card) return;
+      showToast("Removed from Favorites", {
+        duration: 5000,
+        actionLabel: "Undo",
+        onAction: () => { showStar(id, true); restoreBoardCard(card); },
       });
-      if (newState) {
-        showToast("Saved to My Board", {
-          actionLabel: "View",
-          onAction: () => navigation?.getParent?.()?.navigate?.("Plan", { screen: "MyBoard", initial: false }),
-        });
-      }
+      return;
+    }
+    showStar(id, true);
+    await setMediaBookmarked(id, true, { sourceCategory: itemType || "link", sourceUrl: itemUrl || null, sourceTitle: itemTitle || id });
+    showToast("Added to Favorites", {
+      actionLabel: "View",
+      onAction: () => navigation?.getParent?.()?.navigate?.("Plan", { screen: "MyBoard", initial: false }),
     });
   };
 
@@ -738,7 +749,7 @@ export default function MediaScreen({ navigation, route }) {
                         onPress={() => handleToggleBookmark(item.id, item.type, item.url, item.title)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <BookmarkSimple
+                        <Star
                           size={18}
                           color={bookmarkedIds.includes(item.id) ? GOLD : MUTED}
                           weight={bookmarkedIds.includes(item.id) ? "fill" : "regular"}

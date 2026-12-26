@@ -1,14 +1,16 @@
 /**
  * MyBoardScreen.jsx — Safar
  * Unified personal board: notes, checklists, duas, links, and saved content.
- * Single-column cards or compact rows, type and Favorites pills, tap-to-open routing.
+ * Single-column cards or compact rows, type pills, tap-to-open routing.
+ * Everything here is a favorite: the star is always filled, and tapping it removes.
  */
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View, Text, Image, ScrollView, TouchableOpacity,
   StyleSheet, Modal, TextInput, KeyboardAvoidingView,
   Platform, Animated, Linking, Alert,
-  Dimensions, useWindowDimensions, StatusBar, Switch,
+  Dimensions, useWindowDimensions, StatusBar,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -22,8 +24,9 @@ import {
 import HeaderPatternBg from "../HeaderPatternBg";
 import {
   getBoardCards, addBoardCard, updateBoardCard,
-  deleteBoardCard, invalidateBoardCache,
+  deleteBoardCard, restoreBoardCard, clearBoardCards,
 } from "../bookmarkStore";
+import { showToast } from "../Toast";
 import { getDuaById } from "../dua-content";
 import { getMediaById } from "../media-content";
 import { makeId } from "../checklistStore";
@@ -41,7 +44,6 @@ const CATEGORIES = [
   { key: "podcast",   label: "Podcasts",   color: "#6B5080", Icon: Headphones },
   { key: "link",      label: "Links",      color: "#445870", Icon: LinkSimple },
 ];
-const STARRED_KEY = "starred";
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
 const ADD_TYPES = [
@@ -64,7 +66,6 @@ function getCardCategory(card) {
   if (card.type === "checklist") return "checklist";
   return "link";
 }
-function isStarred(card) { return card.starred === true || card.pinned === true; }
 function getCatConfig(card) { return CAT_MAP[getCardCategory(card)] || CAT_MAP.note; }
 
 // ── Saved media thumbnail — null when there is no image, never a placeholder ──
@@ -89,23 +90,22 @@ function MediaThumb({ sourceId }) {
 }
 
 // ── Card face ────────────────────────────────────────────────────────────────
-function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
+function CardFace({ card, onToggle, onRemove, onTap }) {
   const cat = getCatConfig(card);
-  const starred = isStarred(card);
   const header = (
     <View style={cf.header}>
       <View style={cf.typeRow}>
         {cat.Icon ? <cat.Icon size={16} color={cat.color} weight="regular" style={cf.typeIcon} /> : null}
         <Text style={[cf.typeTxt, { color: cat.color }]}>{cat.label.toUpperCase()}</Text>
       </View>
-      <TouchableOpacity onPress={() => onStar(card.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Star size={16} color={starred ? "#C8A96A" : "#C8BFB2"} weight={starred ? "fill" : "regular"} />
+      <TouchableOpacity onPress={() => onRemove(card)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Star size={16} color="#C8A96A" weight="fill" />
       </TouchableOpacity>
     </View>
   );
   const wrap = (children) => (
     <TouchableOpacity style={cf.card} onPress={() => onTap(card)} activeOpacity={0.85}
-      onLongPress={() => { Alert.alert("Remove from board?", "This will remove the item from your board.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => onDelete(card.id) }]); }}>
+      onLongPress={() => onRemove(card)}>
       {header}{children}
     </TouchableOpacity>
   );
@@ -149,7 +149,7 @@ function CardFace({ card, onToggle, onStar, onTap, onDelete }) {
     {card.sourceTitle ? <Text style={cf.cardTitle} numberOfLines={2}>{card.sourceTitle}</Text> : null}
     {card.sourceArabic ? <Text style={cf.arabic} numberOfLines={3}>{card.sourceArabic}</Text> : null}
     {card.sourceTranslation ? <Text style={cf.translation} numberOfLines={3}>{card.sourceTranslation}</Text> : null}
-    {card.sourceType === "media" ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourceUrl ? card.sourceUrl.replace("https://", "") : "Saved media"}</Text> : null}</>
+    {card.sourceType === "media" ? <Text style={cf.linkUrl} numberOfLines={1}>{card.sourceUrl ? card.sourceUrl.replace("https://", "") : "Media"}</Text> : null}</>
   );
   return null;
 }
@@ -179,9 +179,8 @@ const cf = StyleSheet.create({
 });
 
 // ── Compact row (list view) ──────────────────────────────────────────────────
-function CardRow({ card, onStar, onTap, onDelete }) {
+function CardRow({ card, onRemove, onTap }) {
   const cat = getCatConfig(card);
-  const starred = isStarred(card);
   const title = card.title || card.sourceTitle || card.text || card.url || cat.label;
   const sub = card.sourceTranslation || card.text || card.sourceRole || card.url || card.sourceUrl || "";
   return (
@@ -189,7 +188,7 @@ function CardRow({ card, onStar, onTap, onDelete }) {
       style={cr.row}
       onPress={() => onTap(card)}
       activeOpacity={0.85}
-      onLongPress={() => { Alert.alert("Remove from board?", "This will remove the item from your board.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => onDelete(card.id) }]); }}
+      onLongPress={() => onRemove(card)}
     >
       <View style={[cr.iconWrap, { backgroundColor: cat.color + "1A" }]}>
         {cat.Icon ? <cat.Icon size={18} color={cat.color} weight="regular" /> : null}
@@ -198,8 +197,8 @@ function CardRow({ card, onStar, onTap, onDelete }) {
         <Text style={cr.title} numberOfLines={1}>{title}</Text>
         {sub ? <Text style={cr.sub} numberOfLines={1}>{sub}</Text> : null}
       </View>
-      <TouchableOpacity onPress={() => onStar(card.id)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-        <Star size={16} color={starred ? "#C8A96A" : "#C8BFB2"} weight={starred ? "fill" : "regular"} />
+      <TouchableOpacity onPress={() => onRemove(card)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <Star size={16} color="#C8A96A" weight="fill" />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -214,19 +213,9 @@ const cr = StyleSheet.create({
 });
 
 // ── Category filter bar ──────────────────────────────────────────────────────
-function FilterBar({ active, onSelect, counts, starredCount }) {
+function FilterBar({ active, onSelect, counts }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={fb.row}>
-      <TouchableOpacity
-        style={active === STARRED_KEY ? [fb.pill, { backgroundColor: "#C8A96A", borderColor: "#C8A96A" }] : fb.pill}
-        onPress={() => onSelect(STARRED_KEY)}
-        activeOpacity={0.8}
-      >
-        <Star size={13} color={active === STARRED_KEY ? "#FFFFFF" : "#C8A96A"} weight="fill" />
-        <Text style={active === STARRED_KEY ? [fb.pillTxt, fb.pillTxtActive] : fb.pillTxt}>
-          {"Favorites" + (starredCount > 0 ? " (" + starredCount + ")" : "")}
-        </Text>
-      </TouchableOpacity>
       {CATEGORIES.map(cat => {
         const isActive = active === cat.key;
         const count = cat.key === "all" ? null : counts[cat.key] || 0;
@@ -255,13 +244,12 @@ const fb = StyleSheet.create({
 // ── Add/Edit modal ───────────────────────────────────────────────────────────
 function newItem() { return { id: makeId("bitem-"), text: "", done: false }; }
 
-function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
+function AddEditModal({ visible, editCard, onSave, onClose, onRemove }) {
   const [cardType, setCardType] = useState("note");
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [items, setItems] = useState(() => [newItem()]);
-  const [starred, setStarred] = useState(false);
   const isEdit = !!editCard;
   useEffect(() => {
     if (editCard) {
@@ -270,15 +258,14 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
       setTitle(editCard.title || editCard.sourceTitle || "");
       setUrl(editCard.url || editCard.sourceUrl || "");
       setItems(editCard.items?.length ? editCard.items : [newItem()]);
-      setStarred(isStarred(editCard));
     }
   }, [editCard]);
-  const reset = () => { setCardType("note"); setText(""); setTitle(""); setUrl(""); setItems([newItem()]); setStarred(false); };
+  const reset = () => { setCardType("note"); setText(""); setTitle(""); setUrl(""); setItems([newItem()]); };
   const handleClose = () => { reset(); onClose(); };
   const handleSave = () => {
     const base = editCard
-      ? { ...editCard, type: editCard.type === "bookmark" ? editCard.type : cardType, starred, pinned: starred }
-      : { id: Date.now().toString(), type: cardType, starred, pinned: starred, createdAt: new Date().toISOString() };
+      ? { ...editCard, type: editCard.type === "bookmark" ? editCard.type : cardType }
+      : { id: Date.now().toString(), type: cardType, createdAt: new Date().toISOString() };
     let card;
     const at = editCard?.type === "bookmark" ? "note" : cardType;
     if (at === "note") card = { ...base, text: text.trim(), title: title.trim() };
@@ -300,7 +287,7 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
             <View style={am.handle} />
             <View style={am.header}>
               <TouchableOpacity onPress={handleClose}><Text style={am.cancel}>Cancel</Text></TouchableOpacity>
-              <Text style={am.headerTitle}>{isEdit ? "Edit item" : "Add to board"}</Text>
+              <Text style={am.headerTitle}>{isEdit ? "Edit item" : "Add to favorites"}</Text>
               <View style={{ width: 50 }} />
             </View>
             {(!isEdit || editCard?.type !== "bookmark") ? (
@@ -335,17 +322,12 @@ function AddEditModal({ visible, editCard, onSave, onClose, onDelete }) {
               )}
               {activeType === "dua" && <TextInput style={[am.input, am.inputTall]} placeholder={"Write your dua or intention\u2026"} placeholderTextColor="#8A7D6A" value={text} onChangeText={setText} multiline autoFocus={!isEdit} />}
               {activeType === "link" && <TextInput style={am.input} placeholder="https://..." placeholderTextColor="#8A7D6A" value={url} onChangeText={setUrl} keyboardType="url" autoCapitalize="none" autoCorrect={false} autoFocus={!isEdit} />}
-              <View style={am.starRow}>
-                <Star size={18} color="#C8A96A" weight={starred ? "fill" : "regular"} />
-                <Text style={am.starTxt}>Add to favorites</Text>
-                <Switch value={starred} onValueChange={setStarred} trackColor={{ false: "#DDD5C0", true: "#4A5C48" }} thumbColor="#FDFAF4" />
-              </View>
-              {isEdit ? <TouchableOpacity style={am.deleteRow} onPress={() => { Alert.alert("Remove from board?", "This will remove the item from your board.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => { onClose(); onDelete(editCard.id); } }]); }}><Trash size={16} color="#C0504D" weight="regular" /><Text style={am.deleteTxt}>Remove from board</Text></TouchableOpacity> : null}
+              {isEdit ? <TouchableOpacity style={am.deleteRow} onPress={() => onRemove(editCard, onClose)}><Trash size={16} color="#C0504D" weight="regular" /><Text style={am.deleteTxt}>Remove from favorites</Text></TouchableOpacity> : null}
               <View style={{ height: 16 }} />
             </ScrollView>
             <View style={am.stickyFooter}>
               <TouchableOpacity style={am.saveBtn} onPress={handleSave} activeOpacity={0.88}>
-                <Text style={am.saveBtnTxt}>{isEdit ? "Save changes" : "Add to board"}</Text>
+                <Text style={am.saveBtnTxt}>{isEdit ? "Save changes" : "Add to favorites"}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -374,8 +356,6 @@ const am = StyleSheet.create({
   itemInput:     { flex: 1, fontSize: 15, color: "#1A1410", paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: "#EDE4D4" },
   addItemBtn:    { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },
   addItemTxt:    { fontSize: 14, color: "#4A5C48", fontWeight: "600" },
-  starRow:       { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FDFAF4", borderRadius: 14, borderWidth: 1, borderColor: "#EDE4D4", padding: 14, marginBottom: 8 },
-  starTxt:       { flex: 1, fontSize: 15, color: "#1A1410", fontWeight: "500" },
   deleteRow:     { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 14, marginTop: 4 },
   deleteTxt:     { fontSize: 15, color: "#C0504D", fontWeight: "500" },
   stickyFooter:  { paddingTop: 12, borderTopWidth: 1, borderTopColor: "#EDE4D4" },
@@ -384,14 +364,14 @@ const am = StyleSheet.create({
 });
 
 // ── Single-column list ───────────────────────────────────────────────────────
-function CardList({ cards, onDelete, onToggle, onStar, onTap, compact }) {
+function CardList({ cards, onToggle, onRemove, onTap, compact }) {
   return (
     <View style={list.wrap}>
       {cards.map(card => (
         <View key={card.id} style={compact === true ? list.itemCompact : list.item}>
           {compact === true
-            ? <CardRow card={card} onStar={onStar} onTap={onTap} onDelete={onDelete} />
-            : <CardFace card={card} onToggle={onToggle} onStar={onStar} onTap={onTap} onDelete={onDelete} />}
+            ? <CardRow card={card} onRemove={onRemove} onTap={onTap} />
+            : <CardFace card={card} onToggle={onToggle} onRemove={onRemove} onTap={onTap} />}
         </View>
       ))}
     </View>
@@ -418,7 +398,14 @@ export default function MyBoardScreen({ navigation, route }) {
   const [activeFilter, setActiveFilter] = useState("all");
   const [viewMode, setViewMode] = useState("cards");
 
-  useEffect(() => { getBoardCards().then(list => setCards(list)).catch(() => {}); }, []);
+  // On focus, so favorites added or removed on other screens show here.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      getBoardCards().then(list => { if (!cancelled) setCards(list); }).catch(() => {});
+      return () => { cancelled = true; };
+    }, [])
+  );
 
   useEffect(() => {
     AsyncStorage.getItem("safar_board_view_v1")
@@ -431,43 +418,44 @@ export default function MyBoardScreen({ navigation, route }) {
     AsyncStorage.setItem("safar_board_view_v1", mode).catch(() => {});
   };
 
-  const addCard = async (card) => { const u = await addBoardCard(card); setCards(u); invalidateBoardCache(); setShowModal(false); };
-  const updateCard = async (card) => { const u = await updateBoardCard(card); setCards(u); invalidateBoardCache(); setEditCard(null); setShowModal(false); };
-  const deleteCard = async (id) => { const u = await deleteBoardCard(id); setCards(u); invalidateBoardCache(); };
+  const addCard = async (card) => { const u = await addBoardCard(card); setCards(u); setShowModal(false); };
+  const updateCard = async (card) => { const u = await updateBoardCard(card); setCards(u); setEditCard(null); setShowModal(false); };
+
+  // Every route to removal (star, long-press, edit sheet) comes through here.
+  // A bookmark only points at content kept elsewhere, so it goes at once with an
+  // Undo. Anything else was written here and would be lost, so ask first.
+  const removeCard = (card, onRemoved) => {
+    const remove = async () => {
+      onRemoved?.();
+      setCards(await deleteBoardCard(card.id));
+    };
+    if (card.type === "bookmark") {
+      remove();
+      showToast("Removed from Favorites", {
+        duration: 5000,
+        actionLabel: "Undo",
+        onAction: async () => setCards(await restoreBoardCard(card)),
+      });
+      return;
+    }
+    Alert.alert("Remove from favorites?", "This will delete it. This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: remove },
+    ]);
+  };
+
   const toggleItem = async (cardId, itemId) => {
     const card = cards.find(c => c.id === cardId);
     if (!card) return;
     const updatedItems = (card.items || []).map(it => it.id === itemId ? { ...it, done: !it.done } : it);
     const u = await updateBoardCard({ ...card, items: updatedItems });
-    setCards(u); invalidateBoardCache();
+    setCards(u);
   };
-  const toggleStar = async (id) => {
-    const card = cards.find(c => c.id === id);
-    if (!card) return;
-    const ns = !isStarred(card);
-    const u = await updateBoardCard({ ...card, starred: ns, pinned: ns });
-    setCards(u); invalidateBoardCache();
-  };
-
-  const clearFavorites = () => {
-    Alert.alert("Clear favorites?", "This will unstar all your favorited items. They will stay on your board.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Clear", onPress: async () => {
-        const updated = cards.map(c => isStarred(c) ? { ...c, starred: false, pinned: false } : c);
-        setCards(updated);
-        for (const c of updated) { await updateBoardCard(c); }
-        invalidateBoardCache();
-      }},
-    ]);
-  };
-
   const clearBoard = () => {
-    Alert.alert("Clear entire board?", "This will permanently remove all items from your board. This cannot be undone.", [
+    Alert.alert("Clear all favorites?", "This will permanently remove everything here, including notes, checklists, du'ās and links you wrote. This cannot be undone.", [
       { text: "Cancel", style: "cancel" },
-      { text: "Clear everything", style: "destructive", onPress: async () => {
-        setCards([]);
-        await AsyncStorage.setItem("safar_journey_board_v1", JSON.stringify([]));
-        invalidateBoardCache();
+      { text: "Clear all", style: "destructive", onPress: async () => {
+        setCards(await clearBoardCards());
       }},
     ]);
   };
@@ -493,11 +481,8 @@ export default function MyBoardScreen({ navigation, route }) {
   const counts = {};
   cards.forEach(c => { const k = getCardCategory(c); counts[k] = (counts[k] || 0) + 1; });
 
-  const starredCount = cards.filter(isStarred).length;
-
   const filtered =
-    activeFilter === "all"       ? cards :
-    activeFilter === STARRED_KEY ? cards.filter(isStarred) :
+    activeFilter === "all" ? cards :
     cards.filter(c => getCardCategory(c) === activeFilter);
   const sorted = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
@@ -518,7 +503,7 @@ export default function MyBoardScreen({ navigation, route }) {
         <View pointerEvents="none">
           <Text style={s.pageTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>My Favorites</Text>
         </View>
-        <Text style={s.pageSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>Pin what matters. Find it instantly.</Text>
+        <Text style={s.pageSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>{"Everything you've saved for your journey, in one place."}</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
@@ -526,7 +511,7 @@ export default function MyBoardScreen({ navigation, route }) {
           <>
             <View style={s.filterRow}>
               <View style={{ flex: 1 }}>
-                <FilterBar active={activeFilter} onSelect={setActiveFilter} counts={counts} starredCount={starredCount} />
+                <FilterBar active={activeFilter} onSelect={setActiveFilter} counts={counts} />
               </View>
               <View style={s.viewToggle}>
                 <TouchableOpacity
@@ -548,21 +533,16 @@ export default function MyBoardScreen({ navigation, route }) {
               </View>
             </View>
             {sorted.length > 0 ? (
-              <CardList cards={sorted} onDelete={deleteCard} onToggle={toggleItem} onStar={toggleStar} onTap={handleTap} compact={viewMode === "list"} />
+              <CardList cards={sorted} onToggle={toggleItem} onRemove={removeCard} onTap={handleTap} compact={viewMode === "list"} />
             ) : (
-              <View style={s.emptyFilter}><Text style={s.emptyFilterTxt}>{activeFilter === STARRED_KEY
-                ? "Nothing favorited yet. Tap the star on any card."
-                : "No " + (CAT_MAP[activeFilter]?.label?.toLowerCase() || "items") + " on your board yet."}</Text></View>
+              <View style={s.emptyFilter}><Text style={s.emptyFilterTxt}>{"No " + (CAT_MAP[activeFilter]?.label?.toLowerCase() || "items") + " in your favorites yet."}</Text></View>
             )}
-            {activeFilter === STARRED_KEY && starredCount > 0 ? (
-              <TouchableOpacity style={s.clearBoardBtn} onPress={clearFavorites}><Text style={s.clearFavsTxt}>Clear all favorites</Text></TouchableOpacity>
-            ) : null}
           </>
         ) : (
           <View style={s.empty}>
             <Sparkle size={48} color="#C8A96A" weight="regular" />
-            <Text style={s.emptyTitle}>Start building your board</Text>
-            <Text style={s.emptySub}>{"Pin notes, checklists, duas, and links \u2014 everything for your journey in one place."}</Text>
+            <Text style={s.emptyTitle}>Start your favorites</Text>
+            <Text style={s.emptySub}>{"Save notes, checklists, du'ās and links \u2014 everything for your journey in one place."}</Text>
             <TouchableOpacity style={s.emptyCta} onPress={openAdd} activeOpacity={0.88}><Text style={s.emptyCtaTxt}>Add your first item</Text></TouchableOpacity>
           </View>
         )}
@@ -573,14 +553,14 @@ export default function MyBoardScreen({ navigation, route }) {
             <Text style={s.quoteRef}>{"\u2014 Surah Ta-Ha, 20:114"}</Text>
           </View>
         ) : null}
-        {cards.length > 0 ? <TouchableOpacity style={s.clearBoardBtn} onPress={clearBoard}><Trash size={14} color="#C0504D" weight="regular" /><Text style={s.clearBoardTxt}>Clear entire board</Text></TouchableOpacity> : null}
+        {cards.length > 0 ? <TouchableOpacity style={s.clearBoardBtn} onPress={clearBoard}><Trash size={14} color="#C0504D" weight="regular" /><Text style={s.clearBoardTxt}>Clear all favorites</Text></TouchableOpacity> : null}
         <View style={{ height: 40 }} />
       </ScrollView>
 
       <AddEditModal visible={showModal} editCard={editCard}
         onSave={editCard ? updateCard : addCard}
         onClose={() => { setShowModal(false); setEditCard(null); }}
-        onDelete={deleteCard} />
+        onRemove={removeCard} />
     </View>
   );
 }
@@ -612,5 +592,4 @@ const s = StyleSheet.create({
   quoteRef:    { fontSize: 13, color: "#8A7D6A", fontWeight: "500" },
   clearBoardBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 16, marginTop: 8 },
   clearBoardTxt: { fontSize: 14, color: "#C0504D", fontWeight: "500" },
-  clearFavsTxt:  { fontSize: 14, color: "#8A7D6A", fontWeight: "500" },
 });
