@@ -412,7 +412,7 @@ Git commands go in terminal, not in Claude Code.
 - `createGroup` writes `orgId: null` on every new group, reserved and unread. Groups created before this lack the field and need a backfill before any `orgId == null` query.
 - Board checklist items carry generated ids (`makeId("bitem-")`) rather than array positions; `bookmarkStore.js` backfills older stored cards on load. `checklistStore.js` items already had ids.
 
-**Trip date (agreed 2026-12-25):** `safar_departure_date_v1` is a calendar day, `YYYY-MM-DD`. Read it only through `tripDate.js` (`parseTripDate`, `daysUntilTrip`) and store it with `toTripDateString`. Never pass it to `new Date()`, which reads it as midnight UTC and shows the day before anywhere west of UTC.
+**Trip date (agreed 2026-12-25):** `safar_departure_date_v1` is a calendar day, `YYYY-MM-DD`. Read it only through `tripDate.js` (`parseTripDate`, `daysUntilTrip`) and store it with `toTripDateString`. Never pass it to `new Date()`, which reads it as midnight UTC and shows the day before anywhere west of UTC. Calendar event dates (`safar_calendar_v1`) are local days too: get "today" from `toTripDateString(new Date())`, never `toISOString()`.
 
 **Contacts storage (agreed 2026-12-25):** `safar_journey_contacts_v1` is an array of `{ id, name, role, phone, whatsapp, email, note, starred, photoUri }`. Always read it through `loadContacts()` in `contactsStore.js`, which repairs the single object older onboarding imports saved. The onboarding import appends via `appendContacts()`; imports must never replace the array. Board cards are added through `bookmarkStore.js`, never by writing the board key directly.
 
