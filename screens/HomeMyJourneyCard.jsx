@@ -66,7 +66,7 @@ export default function HomeMyJourneyCard({ navigation, daysAway = null, onEditT
       {/* Quick links row */}
       <View style={s.journeyLinks}>
         {[
-          { label:"Board",     onPress: () => navigation?.getParent?.()?.navigate?.("Plan",    { screen: "MyBoard",    initial: false, params: { returnToTab: "Home" } }) },
+          { label:"Favorites", onPress: () => navigation?.getParent?.()?.navigate?.("Plan",    { screen: "MyBoard",    initial: false, params: { returnToTab: "Home" } }) },
           { label:"Checklist", onPress: () => navigation?.getParent?.()?.navigate?.("Plan",    { screen: "Checklists", initial: false, params: { returnToTab: "Home" } }) },
           { label:"Contacts",  onPress: () => navigation?.getParent?.()?.navigate?.("Connect", { screen: "MyContacts", initial: false, params: { returnToTab: "Home" } }) },
           { label:"Groups",    onPress: () => navigation?.getParent?.()?.navigate?.("Connect", { screen: "Groups",     initial: false, params: { returnToTab: "Home" } }) },

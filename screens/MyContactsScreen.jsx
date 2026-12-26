@@ -31,7 +31,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HeaderPatternBg from "../HeaderPatternBg";
 import SafarAssistCard from "../SafarAssistCard";
-import { setContactBookmarked } from "../bookmarkStore";
+import { useFocusEffect } from "@react-navigation/native";
+import { getContactBookmarks, setContactBookmarked, updateContactBookmark } from "../bookmarkStore";
 import { loadContacts } from "../contactsStore";
 import {
   CaretLeft, Plus, MagnifyingGlass, X, Star, Phone, ChatCircle,
@@ -63,7 +64,7 @@ function accentFor(role) {
 }
 
 // ── Expandable contact card ───────────────────────────────────────────────────
-function ContactCard({ contact, onDelete, onEdit, onStar }) {
+function ContactCard({ contact, favorite, onDelete, onEdit, onStar }) {
   const [expanded, setExpanded] = useState(false);
   const accent = accentFor(contact.role);
   const initials = contact.name?.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase() ?? "?";
@@ -114,7 +115,7 @@ function ContactCard({ contact, onDelete, onEdit, onStar }) {
               hitSlop={{ top:8, bottom:8, left:8, right:8 }}
               style={cc.starBtn}
             >
-              <Star size={20} color={contact.starred ? GOLD : BORDER} weight={contact.starred ? "fill" : "regular"} />
+              <Star size={20} color={favorite ? GOLD : BORDER} weight={favorite ? "fill" : "regular"} />
             </TouchableOpacity>
           </View>
         </View>
@@ -258,7 +259,7 @@ function ContactModal({ visible, editContact, onSave, onClose }) {
       id: editContact?.id ?? Date.now().toString(),
       name: name.trim(), role, phone: phone.trim(),
       whatsapp: whatsapp.trim(), email: email.trim(),
-      note: note.trim(), starred: editContact?.starred ?? false,
+      note: note.trim(),
       photoUri,
     });
   };
@@ -365,6 +366,11 @@ const cm = StyleSheet.create({
   saveBtnText:   { fontFamily:SERIF, fontSize:16, color:"#fff", fontWeight:"500" },
 });
 
+// What a contact's card in My Favorites shows
+function favoriteFields(c) {
+  return { sourceTitle: c.name, sourceRole: c.role, sourcePhone: c.phone, sourceWhatsapp: c.whatsapp, sourceEmail: c.email };
+}
+
 // ── Main screen ───────────────────────────────────────────────────────────────
 export default function MyContactsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
@@ -375,16 +381,23 @@ export default function MyContactsScreen({ navigation, route }) {
   const hSubLH   = 17 * Math.min(fontScale, 1.6);
   const headerH  = insets.top + 40 + (hTitleLH - 10) + (hSubLH + 2);
   const [contacts,      setContacts]      = useState([]);
+  const [favoriteIds,   setFavoriteIds]   = useState([]);
   const [showModal,     setShowModal]     = useState(false);
   const [editContact,   setEditContact]   = useState(null);
   const [searchQuery,   setSearchQuery]   = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
 
-  useEffect(() => {
-    loadContacts()
-      .then(setContacts)
-      .catch(() => {});
-  }, []);
+  // On focus, so contacts imported and favorites changed on other screens show here.
+  // My Favorites decides whether a star is filled. The `starred` value saved on
+  // older contacts could disagree with it, so it is no longer read.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      loadContacts().then(list => { if (!cancelled) setContacts(list); }).catch(() => {});
+      getContactBookmarks().then(cards => { if (!cancelled) setFavoriteIds(cards.map(c => c.sourceId)); }).catch(() => {});
+      return () => { cancelled = true; };
+    }, [])
+  );
 
   const save = useCallback(list => {
     setContacts(list);
@@ -394,16 +407,16 @@ export default function MyContactsScreen({ navigation, route }) {
   const addContact    = c  => { save([...contacts, c]); setShowModal(false); };
   const updateContact = c  => {
     save(contacts.map(x => x.id === c.id ? c : x));
-    setContactBookmarked(c.id, !!c.starred, { sourceTitle: c.name, sourceRole: c.role, sourcePhone: c.phone, sourceWhatsapp: c.whatsapp, sourceEmail: c.email });
+    updateContactBookmark(c.id, favoriteFields(c));
     setEditContact(null); setShowModal(false);
   };
   const deleteContact = id => { save(contacts.filter(c => c.id !== id)); setContactBookmarked(id, false); };
   const starContact   = id => {
     const target = contacts.find(c => c.id === id);
     if (!target) return;
-    const newStarred = !target.starred;
-    save(contacts.map(c => c.id === id ? { ...c, starred: newStarred } : c));
-    setContactBookmarked(id, newStarred, { sourceTitle: target.name, sourceRole: target.role, sourcePhone: target.phone, sourceWhatsapp: target.whatsapp, sourceEmail: target.email });
+    const favorite = !favoriteIds.includes(id);
+    setFavoriteIds(prev => favorite ? [...prev, id] : prev.filter(x => x !== id));
+    setContactBookmarked(id, favorite, favoriteFields(target));
   };
 
   const filtered = useMemo(() => {
@@ -415,11 +428,11 @@ export default function MyContactsScreen({ navigation, route }) {
       c.email?.toLowerCase().includes(q)
     );
     return [...list].sort((a, b) => {
-      const starDiff = (b.starred ? 1 : 0) - (a.starred ? 1 : 0);
+      const starDiff = (favoriteIds.includes(b.id) ? 1 : 0) - (favoriteIds.includes(a.id) ? 1 : 0);
       if (starDiff !== 0) return starDiff;
       return (a.name || "").localeCompare(b.name || "");
     });
-  }, [contacts, searchQuery]);
+  }, [contacts, favoriteIds, searchQuery]);
 
   return (
     <View style={s.safe}>
@@ -499,6 +512,7 @@ export default function MyContactsScreen({ navigation, route }) {
             <ContactCard
               key={contact.id}
               contact={contact}
+              favorite={favoriteIds.includes(contact.id)}
               onDelete={deleteContact}
               onEdit={c => { setEditContact(c); setShowModal(true); }}
               onStar={starContact}

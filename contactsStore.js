@@ -2,7 +2,9 @@
  * contactsStore.js — Safar
  * Loading and importing for My Contacts (safar_journey_contacts_v1).
  *
- * Schema: array of { id, name, role, phone, whatsapp, email, note, starred, photoUri }.
+ * Schema: array of { id, name, role, phone, whatsapp, email, note, photoUri }.
+ * Whether a contact is a favorite is not stored here: bookmarkStore.js decides.
+ * Older records may still carry an unused `starred` value.
  *
  * Older versions of the onboarding import saved one flat object at this key
  * instead of an array. loadContacts() converts that to records and writes the
@@ -21,7 +23,7 @@ function text(v) {
 function makeContact(name, role, phone, note) {
   return {
     id: makeId("contact-"), name, role, phone, whatsapp: "", email: "",
-    note, starred: false, photoUri: null,
+    note, photoUri: null,
   };
 }
 

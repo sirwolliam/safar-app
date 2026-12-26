@@ -13,6 +13,7 @@
 
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { Star } from "phosphor-react-native";
 import { colors } from "../theme";
 
 // ─── Icon registry ────────────────────────────────────────────────────────────
@@ -34,8 +35,8 @@ const ICONS = {
   compass:  (s, c) => <CompassIcon size={s} color={c} />,
 
   // Actions
-  bookmark:   (s, c) => <Text style={{ fontSize: s * 0.85, color: c, lineHeight: s }}>♡</Text>,
-  bookmarked: (s, c) => <Text style={{ fontSize: s * 0.85, color: c, lineHeight: s }}>♥</Text>,
+  bookmark:   (s, c) => <Star size={s} color={c} weight="regular" />,
+  bookmarked: (s, c) => <Star size={s} color={c} weight="fill" />,
   share:      (s, c) => <Text style={{ fontSize: s * 0.75, color: c, lineHeight: s }}>↑</Text>,
   copy:       (s, c) => <Text style={{ fontSize: s * 0.75, color: c, lineHeight: s }}>⎘</Text>,
   search:     (s, c) => <Text style={{ fontSize: s * 0.8,  color: c, lineHeight: s }}>🔍</Text>,

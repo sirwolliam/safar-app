@@ -15,7 +15,7 @@ import {
   BookOpen, PlayCircle, Gear, Question, Info,
   ArrowSquareOut, MagnifyingGlass, CaretRight,
   Wrench, ShoppingBag, Buildings, MapTrifold, Mosque,
-  CurrencyCircleDollar, PencilSimple, PushPin, Camera,
+  CurrencyCircleDollar, PencilSimple, Star, Camera,
 } from "phosphor-react-native";
 import HeaderPatternBg from "../HeaderPatternBg";
 import { getAffiliateUrl } from "../utils/affiliateLinks";
@@ -47,7 +47,7 @@ const TOOLS = [
   { id: "prayer",    Icon: Mosque,               title: "Prayer Times",       sub: "Daily salah times for your city",  screen: "PrayerTimes"       },
   { id: "qibla",     Icon: Compass,              title: "Qibla Finder",       sub: "Direction of the Ka'bah",          screen: "Qibla"             },
   { id: "currency",  Icon: CurrencyCircleDollar, title: "Currency Converter", sub: "SAR to your home currency",        screen: "CurrencyConverter" },
-  { id: "board",     Icon: PushPin,               title: "My Board",           sub: "Notes, checklists, and saved content", screen: "MyBoard"      },
+  { id: "board",     Icon: Star,                  title: "My Favorites",       sub: "Notes, checklists, and saved content", screen: "MyBoard"      },
   { id: "notes",     Icon: NotePencil,           title: "Notes",              sub: "Personal reflections",             screen: "Notes"             },
 ];
 
@@ -545,9 +545,9 @@ export default function ProfileScreen({ navigation }) {
                   onPress={() => navigation?.navigate?.("MyBoard")}
                   activeOpacity={0.85}
                 >
-                  <PushPin size={28} color="#C8A96A" weight="regular" />
+                  <Star size={28} color="#C8A96A" weight="regular" />
                   <View>
-                    <Text style={s.tileLabel}>My Board</Text>
+                    <Text style={s.tileLabel}>My Favorites</Text>
                     <Text style={s.tileSub}>Saved content</Text>
                   </View>
                 </TouchableOpacity>

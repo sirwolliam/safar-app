@@ -62,7 +62,7 @@ Three distinct user states drive feature prioritization:
 12. **No silent assumptions** — if a file, component, or screen is referenced but not confirmed to exist, check first. Never assume a file exists or contains specific code without reading it.
 13. **StyleSheet literal values only** — no `colors.`, `spacing()`, `radius()`, `typography.`, or `shadows.` token references inside `StyleSheet.create`. Hardcoded literal hex values only.
 14. **Calendar days go through `tripDate.js`.** Never pass a date-only string (`"2027-05-10"`) to `new Date()`, and never use `toISOString()` to work out today. Both are UTC, so they are a day out for part or all of the day anywhere away from Greenwich, including the whole US. Use `todayString`, `parseTripDate`, `daysUntilTrip`, `addDays` or `dayOfYear`. `toISOString()` is fine for timestamps such as `createdAt`. This rule exists because the bug was in the trip countdown (`91dfadc`), Home's upcoming events (`b74ef45`), and Dhikr history and the Worker (`165c190`).
-15. **One action, one word: favorite, with a star.** All user-visible text says favorite, never bookmark, pin, save to board or star as a verb. A filled star means the item is in My Favorites; tapping it removes it. There is no second tier. `board` is the internal name only (`getBoardCards`, the `MyBoard` route, the storage key).
+15. **One action, one word: favorite, with a star.** All user-visible text says favorite, never bookmark, pin, save to board or star as a verb. A filled star means the item is in My Favorites; tapping it removes it. There is no second tier. The icon is always Phosphor `Star`, for the control and for anything that opens My Favorites; never a heart, pushpin or bookmark. Other actions (Add to Practice, saving a form) keep their own icons. `board` is the internal name only (`getBoardCards`, the `MyBoard` route, the storage key).
 
 ---
 
@@ -244,9 +244,10 @@ Identical height on 14 screens: SacredPlaces, PrayerTimes, Calendar, Qibla, Grou
 
 ### My Favorites board (`MyBoardScreen.jsx`, agreed 2026-12-25)
 - One vertical list of full-width cards (`CardList`), sorted newest first. No two-column grid. Pills are All plus one per category.
-- **One tier:** everything here is a favorite, so the star is always filled and tapping it removes. Old `starred` / `pinned` values in stored cards are ignored; nothing in the UI reads or writes them. (`starred` on a contact in `safar_journey_contacts_v1` is a separate, live field.)
+- **One tier:** everything here is a favorite, so the star is always filled and tapping it removes. Old `starred` / `pinned` values in stored cards are ignored; nothing in the UI reads or writes them. (So is `starred` on a contact: My Contacts fills its star from `getContactBookmarks()`. Editing a contact calls `updateContactBookmark`, which refreshes an existing card and never adds one.)
 - **Removal depends on what is removed, not on the screen:** `type: "bookmark"` only points at content kept elsewhere, so it goes at once with a 5-second Undo toast (`restoreBoardCard`). Notes, checklists, du'ās and links the user wrote ask first. Star, long-press and the edit sheet all use `removeCard`. Media follows the same rule.
 - Media and My Favorites reload on focus. Match saved media by the card's `sourceId`, never its `id`.
+- **Known limitation (left on purpose, 2026-12-25):** remove a favorite, switch screens, then tap Undo. The item comes back, but a screen that is already open shows its star hollow until it is next focused. Fixing it properly needs the store to publish changes to open screens, a bigger change than this case justifies.
 - Only `bookmarkStore.js` writes the board key; clearing goes through `clearBoardCards()`.
 - Two views, cards (default) and compact rows (`CardRow`), toggled at the right of the pill row and persisted in `safar_board_view_v1`.
 - Only saved media gets an image: `MediaThumb` looks up `sourceId` with `getMediaById`, uses `image`, else the YouTube thumbnail, else nothing (no placeholder). Duas, notes, checklists and contacts show their own content instead.
@@ -424,7 +425,7 @@ Git commands go in terminal, not in Claude Code.
 - Timestamps (`createdAt`, `addedAt`, `lastCompleted`) are moments, not days. `toISOString()` is correct for them.
 - Exception: prayer times use the selected city's day (`cityNow` in `prayerTimes.js`), not the phone's.
 
-**Contacts storage (agreed 2026-12-25):** `safar_journey_contacts_v1` is an array of `{ id, name, role, phone, whatsapp, email, note, starred, photoUri }`. Always read it through `loadContacts()` in `contactsStore.js`, which repairs the single object older onboarding imports saved. The onboarding import appends via `appendContacts()`; imports must never replace the array. Board cards are added through `bookmarkStore.js`, never by writing the board key directly.
+**Contacts storage (agreed 2026-12-25):** `safar_journey_contacts_v1` is an array of `{ id, name, role, phone, whatsapp, email, note, photoUri }`. Always read it through `loadContacts()` in `contactsStore.js`, which repairs the single object older onboarding imports saved. The onboarding import appends via `appendContacts()`; imports must never replace the array. Board cards are added through `bookmarkStore.js`, never by writing the board key directly.
 
 **Unresolved screen questions:**
 - `ImportTripScreen` — likely tied to SafarAssist; orphaned (not imported). Keep/wire/retire?
@@ -471,7 +472,7 @@ These decisions were made after discussion and should not be reversed without go
 ## 11. Known issues (verified 2026-10-26)
 
 - **No Claude call in the app works (2026-12-25).** OnboardingFlow, SafarAssistScreen, `components/AskModal.jsx` ("Ask Safar" on DuaDetail) and the unused ImportTripScreen call Anthropic directly with no API key, using `claude-sonnet-4-20250514`, retired 2026-06-15. The Worker in `server/` will fix booking text once the app is wired to it. It does not cover photos, PDF or Word files, or Ask Safar.
-- **Import data bugs (2026-12-25).** Importing twice duplicates calendar entries, and dates are saved unchecked; My Contacts can overwrite contacts imported while it was open; SafarAssist writes contact `notes` but My Contacts reads `note`.
+- **Import data bugs (2026-12-25).** Importing twice duplicates calendar entries, and dates are saved unchecked; SafarAssist writes contact `notes` but My Contacts reads `note`.
 - **False privacy copy (2026-12-25).** OnboardingFlow says in five places that data stays on the device or is never shared. "Your data stays private" in SafarAssistScreen needs review too.
 - **Onboarding import does not save checklist items (2026-12-25).** The write went to a key nothing read and was removed; the review card and intro copy still mention checklist items. A real version must decide the list name, whether items join a built-in list, and what a second import does.
 - **Learn → Duas Explore tile passes no `mode`.** `navigation.navigate("PilgrimageDuas")` (LearnMainScreen); PilgrimageDuas falls back to `route?.params?.mode ?? "umrah"`, so it always opens **Umrah**. (Home's Explore tiles no longer include Duas.)

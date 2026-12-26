@@ -790,7 +790,7 @@ ${fileContent.slice(0, 8000)}` }],
                 {extracted.agent?.name     && <Text style={s.saveItem}>{"👤  Travel agent → Contacts"}</Text>}
                 {extracted.airline?.name   && <Text style={s.saveItem}>{"✈️  Airline → Contacts"}</Text>}
                 {extracted.group?.leader   && <Text style={s.saveItem}>{"👥  Group leader → Contacts"}</Text>}
-                <Text style={s.saveItem}>{"📌  Trip summary → Journey Board (pinned)"}</Text>
+                <Text style={s.saveItem}>{"Trip summary → My Favorites"}</Text>
               </View>
 
               <TouchableOpacity style={s.primaryBtn} onPress={saveToApp} activeOpacity={0.88} disabled={saving}>

@@ -503,7 +503,7 @@ export default function MyBoardScreen({ navigation, route }) {
         <View pointerEvents="none">
           <Text style={s.pageTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>My Favorites</Text>
         </View>
-        <Text style={s.pageSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>{"Everything you've saved for your journey, in one place."}</Text>
+        <Text style={s.pageSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>{"Everything you've saved, in one place."}</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>

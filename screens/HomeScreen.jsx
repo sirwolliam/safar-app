@@ -39,7 +39,7 @@ import {
   ArrowRight, BookOpen, Moon, ListChecks, Users,
   PlayCircle, Wrench, Note, Gear, Info,
   SunHorizon, Compass, Heartbeat, NotePencil, CalendarBlank,
-  CaretLeft, CaretRight, CaretDown, CloudSun, MagnifyingGlass,
+  CaretLeft, CaretRight, CaretDown, CloudSun, MagnifyingGlass, Star,
 } from "phosphor-react-native";
 
 const SERIF = "SourceSerif4-Regular";
@@ -823,9 +823,7 @@ export default function HomeScreen({ navigation }) {
                   }).then(setDuaPinned);
                 }}
               >
-                <Text style={[s.duaBtnOutlineText, { fontSize: 18, color: duaPinned ? "#C8A96A" : "#D4D0CA" }]}>
-                  {duaPinned ? "♥" : "♡"}
-                </Text>
+                <Star size={18} color={duaPinned ? "#C8A96A" : "#D4D0CA"} weight={duaPinned ? "fill" : "regular"} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1840,11 +1838,6 @@ const s = StyleSheet.create({
     backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: "#4A5C48",
-  },
-  duaBtnOutlineText: {
-    fontSize: 12,
-    color: "#4A5C48",
-    fontWeight: "600",
   },
 
   // ── Scholarly footnote ────────────────────────────────────────────────────

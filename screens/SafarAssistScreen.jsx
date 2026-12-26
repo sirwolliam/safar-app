@@ -417,7 +417,6 @@ export default function SafarAssistScreen({ navigation }) {
           email: email ?? "",
           whatsapp: "",
           notes: "Added from booking import",
-          starred: false,
           createdAt: new Date().toISOString(),
         });
       };

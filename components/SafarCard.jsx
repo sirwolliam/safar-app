@@ -22,6 +22,7 @@ import {
   Platform,
   UIManager,
 } from "react-native";
+import { Star } from "phosphor-react-native";
 import { colors, spacing, radius, shadows, typography } from "../theme";
 
 // Enable LayoutAnimation on Android
@@ -145,9 +146,7 @@ export function DuaCard({
             onPress={() => onBookmark?.(dua.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={[duaStyles.bookmark, isBookmarked && duaStyles.bookmarkActive]}>
-              {isBookmarked ? "♥" : "♡"}
-            </Text>
+            <Star size={18} color={isBookmarked ? colors.accent : colors.border} weight={isBookmarked ? "fill" : "regular"} />
           </TouchableOpacity>
         </View>
       </View>
@@ -319,13 +318,6 @@ const duaStyles = StyleSheet.create({
     color: colors.card,
     fontWeight: typography.bold,
     letterSpacing: 1,
-  },
-  bookmark: {
-    fontSize: 18,
-    color: colors.border,
-  },
-  bookmarkActive: {
-    color: colors.accent,
   },
   title: {
     fontSize: typography.heading,

@@ -233,10 +233,22 @@ export async function toggleBookmarkCard(sourceType, sourceId, extraFields = {})
   }
 }
 
+export async function getContactBookmarks() {
+  const board = await readBoard();
+  return board.filter(c => c.type === "bookmark" && c.sourceType === "contact");
+}
+
 export async function setContactBookmarked(id, value, extraFields = {}) {
-  await removeBookmarkCard("contact", id);
   if (value) return addBookmarkCard("contact", id, extraFields);
-  return readBoard();
+  return removeBookmarkCard("contact", id);
+}
+
+/** After a contact is edited: refreshes its card if it is a favorite, and never adds one. */
+export async function updateContactBookmark(id, extraFields) {
+  return changeBoard((board) => {
+    const card = findBookmarkCard(board, "contact", id);
+    return card ? board.map(c => c === card ? { ...c, ...extraFields } : c) : board;
+  });
 }
 
 // ── Dua bookmark exports (backward-compatible signatures) ────────────────────
